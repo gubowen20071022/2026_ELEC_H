@@ -1,0 +1,48 @@
+#ifndef HEADING_HOLD_CONFIG_H
+#define HEADING_HOLD_CONFIG_H
+
+#ifndef HEADING_HOLD_TARGET_OFFSET_DEG
+#define HEADING_HOLD_TARGET_OFFSET_DEG  90.0f
+#endif
+
+#ifndef HEADING_HOLD_FORWARD_SPEED
+#define HEADING_HOLD_FORWARD_SPEED      300
+#endif
+
+#ifndef HEADING_HOLD_KP
+#define HEADING_HOLD_KP                 100.0f
+#endif
+
+#ifndef HEADING_HOLD_KI
+#define HEADING_HOLD_KI                 0.0f
+#endif
+
+#ifndef HEADING_HOLD_KD
+#define HEADING_HOLD_KD                 5.0f
+#endif
+
+#ifndef HEADING_HOLD_DEADBAND_DEG
+#define HEADING_HOLD_DEADBAND_DEG       0.5f
+#endif
+
+#ifndef HEADING_HOLD_TURN_LIMIT
+#define HEADING_HOLD_TURN_LIMIT         800.0f
+#endif
+
+#ifndef HEADING_HOLD_INTEGRAL_LIMIT
+#define HEADING_HOLD_INTEGRAL_LIMIT     100.0f
+#endif
+
+#ifndef HEADING_HOLD_CONTROL_PERIOD_MS
+#define HEADING_HOLD_CONTROL_PERIOD_MS  10U
+#endif
+
+#ifndef HEADING_HOLD_OUTPUT_SIGN
+#define HEADING_HOLD_OUTPUT_SIGN        1.0f
+#endif
+
+#ifndef HEADING_HOLD_MPU_STALE_MS
+#define HEADING_HOLD_MPU_STALE_MS       200U
+#endif
+
+#endif

@@ -1,0 +1,19 @@
+#ifndef OPEN_LOOP_LINE_TRACKER_CONFIG_H
+#define OPEN_LOOP_LINE_TRACKER_CONFIG_H
+
+#define OPEN_LOOP_LINE_CONTROL_PERIOD_MS            5U
+
+#define OPEN_LOOP_LINE_SENSOR_0_IS_LEFT              0
+
+/* At a 3200-count PWM period these map to 720, 160, and 1600 counts. */
+#define OPEN_LOOP_LINE_BASE_COMMAND_PERMILLE        300
+#define OPEN_LOOP_LINE_MIN_FORWARD_PERMILLE          50
+#define OPEN_LOOP_LINE_MAX_FORWARD_PERMILLE         500
+#define OPEN_LOOP_LINE_KP_PERMILLE                    25
+#define OPEN_LOOP_LINE_KD_PERMILLE                     2
+
+#define OPEN_LOOP_LINE_LOST_INNER_PERMILLE           50
+#define OPEN_LOOP_LINE_LOST_OUTER_PERMILLE          300
+#define OPEN_LOOP_LINE_LOST_SEARCH_UPDATES         100U
+
+#endif

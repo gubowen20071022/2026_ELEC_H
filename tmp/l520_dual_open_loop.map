@@ -1,0 +1,723 @@
+******************************************************************************
+            TI ARM Clang Linker PC v4.0.4                      
+******************************************************************************
+>> Linked Mon Jul 27 02:47:32 2026
+
+OUTPUT FILE NAME:   <..\tmp\l520_dual_open_loop.out>
+ENTRY POINT SYMBOL: "_c_int00_noargs"  address: 000019f5
+
+
+MEMORY CONFIGURATION
+
+         name            origin    length      used     unused   attr    fill
+----------------------  --------  ---------  --------  --------  ----  --------
+  FLASH                 00000000   00020000  00001ea8  0001e158  R  X
+  SRAM                  20200000   00008000  0000072b  000078d5  RW X
+  BCR_CONFIG            41c00000   000000ff  00000000  000000ff  R   
+  BSL_CONFIG            41c00100   00000080  00000000  00000080  R   
+
+
+SEGMENT ALLOCATION MAP
+
+run origin  load origin   length   init length attrs members
+----------  ----------- ---------- ----------- ----- -------
+00000000    00000000    00001d18   00001d18    r-x
+  00000000    00000000    000000c0   000000c0    r-- .intvecs
+  000000c0    000000c0    00001c58   00001c58    r-x .text
+00001d20    00001d20    00000190   00000190    r--
+  00001d20    00001d20    00000160   00000160    r-- .rodata
+  00001e80    00001e80    00000030   00000030    r-- .cinit
+20200000    20200000    0000052d   00000000    rw-
+  20200000    20200000    0000049e   00000000    rw- .bss
+  202004a0    202004a0    0000008d   00000000    rw- .data
+20207e00    20207e00    00000200   00000000    rw-
+  20207e00    20207e00    00000200   00000000    rw- .stack
+
+
+SECTION ALLOCATION MAP
+
+ output                                  attributes/
+section   page    origin      length       input sections
+--------  ----  ----------  ----------   ----------------
+.intvecs   0    00000000    000000c0     
+                  00000000    000000c0     startup_mspm0g350x_ticlang.o (.intvecs)
+
+.text      0    000000c0    00001c58     
+                  000000c0    000003c8     l520_dual_open_loop_empty.o (.text.main)
+                  00000488    000001a8     l520_motor_control.o (.text.update_channel)
+                  00000630    00000154     ti_msp_dl_config.o (.text.SYSCFG_DL_GPIO_init)
+                  00000784    00000104     driverlib.a : dl_timer.o (.text.DL_Timer_initFourCCPWMMode)
+                  00000888    000000fe     motor_speed_control.o (.text.MotorSpeedPI_Update)
+                  00000986    00000002     startup_mspm0g350x_ticlang.o (.text.Default_Handler)
+                  00000988    000000fc     driverlib.a : dl_timer.o (.text.DL_Timer_initTimerMode)
+                  00000a84    000000f4     bsp_openmv_usart.o (.text.OpenMV_RxByte)
+                  00000b78    000000d8     libclang_rt.builtins.a : addsf3.S.obj (.text)
+                  00000c50    000000bc     l520_dual_open_loop_empty.o (.text.apply_both_pwm)
+                  00000d0c    000000a8     l520_motor.o (.text.L520_Motor_SetSignedPwm)
+                  00000db4    0000009c     ti_msp_dl_config.o (.text.SYSCFG_DL_BLUETOOTH_UART_init)
+                  00000e50    00000094     ti_msp_dl_config.o (.text.SYSCFG_DL_PWM_Servo_init)
+                  00000ee4    0000008c     ti_msp_dl_config.o (.text.SYSCFG_DL_TB6612_PWM_init)
+                  00000f70    0000008c     libclang_rt.builtins.a : mulsf3.S.obj (.text.__mulsf3)
+                  00000ffc    00000088     ti_msp_dl_config.o (.text.SYSCFG_DL_initPower)
+                  00001084    00000082     libclang_rt.builtins.a : divsf3.S.obj (.text.__divsf3)
+                  00001106    00000002     --HOLE-- [fill = 0]
+                  00001108    00000080     bsp_port_bluetooth_uart.o (.text.bsp_port_bluetooth_uart_irq_handler)
+                  00001188    00000080     bsp_port_encoder.o (.text.bsp_port_encoder_group1_irq_handler)
+                  00001208    0000007c     libc.a : copy_decompress_lzss.c.obj (.text:decompress:lzss)
+                  00001284    00000070     ti_msp_dl_config.o (.text.SYSCFG_DL_BUZZER_init)
+                  000012f4    00000070     ti_msp_dl_config.o (.text.SYSCFG_DL_UART_0_init)
+                  00001364    00000070     ti_msp_dl_config.o (.text.SYSCFG_DL_UART_3_init)
+                  000013d4    00000062     libclang_rt.builtins.a : aeabi_fcmp.S.obj (.text.__aeabi_fcmp)
+                  00001436    00000002     --HOLE-- [fill = 0]
+                  00001438    00000054     ti_msp_dl_config.o (.text.SYSCFG_DL_I2C_1_init)
+                  0000148c    00000054     ti_msp_dl_config.o (.text.SYSCFG_DL_init)
+                  000014e0    00000050     bsp_port_time.o (.text.bsp_port_time_init)
+                  00001530    0000004c     bluetooth.o (.text.Bluetooth_OnRxByte)
+                  0000157c    0000004c     l520_motor.o (.text.L520_Motor_Enable)
+                  000015c8    0000004c     ti_msp_dl_config.o (.text.SYSCFG_DL_SYSCTL_init)
+                  00001614    0000004c     bsp_port_l520_motor.o (.text.bsp_port_l520_motor_init_safe)
+                  00001660    00000048     driverlib.a : dl_uart.o (.text.DL_UART_init)
+                  000016a8    00000044     encoder.o (.text.Encoder_CountsToRpm)
+                  000016ec    00000044     usart.o (.text.UART0_IRQHandler)
+                  00001730    00000040     libc.a : atoi.c.obj (.text.atoi)
+                  00001770    0000003c     libclang_rt.builtins.a : floatsisf.S.obj (.text.__floatsisf)
+                  000017ac    0000003c                            : comparesf2.S.obj (.text.__gtsf2)
+                  000017e8    0000003c     libc.a : autoinit.c.obj (.text:__TI_auto_init_nobinit_nopinit)
+                  00001824    0000003a     libclang_rt.builtins.a : comparesf2.S.obj (.text.__eqsf2)
+                  0000185e    00000002     --HOLE-- [fill = 0]
+                  00001860    0000003a                            : muldsi3.S.obj (.text.__muldsi3)
+                  0000189a    00000002     --HOLE-- [fill = 0]
+                  0000189c    00000038     ti_msp_dl_config.o (.text.SYSCFG_DL_TIMER_0_init)
+                  000018d4    00000038     libclang_rt.builtins.a : fixsfsi.S.obj (.text.__fixsfsi)
+                  0000190c    00000038     bsp_port_l520_motor.o (.text.bsp_port_l520_motor_set_direction)
+                  00001944    00000034     bsp_port_key.o (.text.bsp_port_key_read_mask)
+                  00001978    0000002c     bsp_port_key.o (.text.bsp_port_key_group1_irq_handler)
+                  000019a4    00000028     encoder.o (.text.Encoder_SnapshotAndClear)
+                  000019cc    00000028     libclang_rt.builtins.a : floatunsisf.S.obj (.text.__floatunsisf)
+                  000019f4    00000028     libc.a : boot_cortex_m.c.obj (.text:_c_int00_noargs)
+                  00001a1c    00000026     driverlib.a : dl_i2c.o (.text.DL_I2C_setClockConfig)
+                  00001a42    00000002     --HOLE-- [fill = 0]
+                  00001a44    00000020     encoder.o (.text.Encoder_OnPhaseAEdge)
+                  00001a64    00000020     encoder.o (.text.Encoder_OnPhaseBEdge)
+                  00001a84    00000020     encoder.o (.text.Encoder_Reset)
+                  00001aa4    00000020     l520_motor.o (.text.L520_Motor_Init)
+                  00001ac4    00000020     bsp_irq_mspm0.o (.text.UART3_IRQHandler)
+                  00001ae4    00000020     bsp_port_l520_motor.o (.text.bsp_port_l520_motor_set_pwm)
+                  00001b04    0000001c     driverlib.a : dl_timer.o (.text.DL_Timer_setCaptCompUpdateMethod)
+                  00001b20    0000001c                 : dl_timer.o (.text.DL_Timer_setClockConfig)
+                  00001b3c    0000001c     ti_msp_dl_config.o (.text.SYSCFG_DL_SYSTICK_init)
+                  00001b58    0000001c     bsp_port_l520_motor.o (.text.bsp_port_l520_motor_set_safe_stop)
+                  00001b74    00000018     driverlib.a : dl_timer.o (.text.DL_Timer_setCaptureCompareOutCtl)
+                  00001b8c    00000018     bsp_irq_mspm0.o (.text.GROUP1_IRQHandler)
+                  00001ba4    00000018     l520_motor.o (.text.L520_Motor_IsEnabled)
+                  00001bbc    00000018     bsp_irq_mspm0.o (.text.TIMG0_IRQHandler)
+                  00001bd4    00000014     l520_motor.o (.text.L520_Motor_GetAppliedPwm)
+                  00001be8    00000014     bsp_port_l520_motor.o (.text.bsp_port_l520_motor_set_driver_enabled)
+                  00001bfc    00000012     driverlib.a : dl_uart.o (.text.DL_UART_setClockConfig)
+                  00001c0e    00000012     libc.a : memcpy16.S.obj (.text:TI_memcpy_small)
+                  00001c20    00000012            : copy_decompress_none.c.obj (.text:decompress:none)
+                  00001c32    00000002     --HOLE-- [fill = 0]
+                  00001c34    00000010     driverlib.a : dl_timer.o (.text.DL_Timer_setCaptureCompareValue)
+                  00001c44    00000010     l520_motor_control.o (.text.L520_MotorControl_OnTick10ms)
+                  00001c54    00000010     bsp_port_time.o (.text.bsp_port_time_systick_irq_handler)
+                  00001c64    00000010     libc.a : copy_zero_init.c.obj (.text:decompress:ZI)
+                  00001c74    0000000e            : memset16.S.obj (.text:TI_memset_small)
+                  00001c82    00000002     --HOLE-- [fill = 0]
+                  00001c84    0000000c     libclang_rt.builtins.a : aeabi_memset.S.obj (.text.__aeabi_memclr)
+                  00001c90    0000000c     bsp_port_key.o (.text.bsp_port_key_init)
+                  00001c9c    0000000c     bsp_port_time.o (.text.bsp_port_time_ms)
+                  00001ca8    0000000a     driverlib.a : dl_common.o (.text.DL_Common_delayCycles)
+                  00001cb2    0000000a     motor_speed_control.o (.text.MotorSpeedPI_Reset)
+                  00001cbc    0000000a     bsp_port_encoder.o (.text.bsp_port_encoder_exit_critical)
+                  00001cc6    00000008     key.o (.text.Key_Init)
+                  00001cce    00000008     key.o (.text.Key_ReadMask)
+                  00001cd6    00000008     bsp_irq_mspm0.o (.text.SysTick_Handler)
+                  00001cde    00000008     bsp_irq_mspm0.o (.text.UART2_IRQHandler)
+                  00001ce6    00000002     --HOLE-- [fill = 0]
+                  00001ce8    00000008     libclang_rt.builtins.a : aeabi_memcpy.S.obj (.text.__aeabi_memcpy)
+                  00001cf0    00000008     bsp_port_encoder.o (.text.bsp_port_encoder_enter_critical)
+                  00001cf8    00000008     bsp_port_openmv_uart.o (.text.bsp_port_openmv_rx_feed)
+                  00001d00    00000006     libc.a : exit.c.obj (.text:abort)
+                  00001d06    00000004     libsysbm.a : hostexit.c.obj (.text.HOSTexit)
+                  00001d0a    00000004     startup_mspm0g350x_ticlang.o (.text.Reset_Handler)
+                  00001d0e    00000004     libc.a : pre_init.c.obj (.text._system_pre_init)
+                  00001d12    00000006     --HOLE-- [fill = 0]
+
+.cinit     0    00001e80    00000030     
+                  00001e80    0000000c     (__TI_handler_table)
+                  00001e8c    00000008     (.cinit..bss.load) [load image, compression = zero_init]
+                  00001e94    00000008     (.cinit..data.load) [load image, compression = lzss]
+                  00001e9c    00000010     (__TI_cinit_table)
+                  00001eac    00000004     --HOLE-- [fill = 0]
+
+.rodata    0    00001d20    00000160     
+                  00001d20    00000101     libc.a : aeabi_ctype.S.obj (.rodata:__aeabi_ctype_table_)
+                  00001e21    00000003     ti_msp_dl_config.o (.rodata.gBUZZERClockConfig)
+                  00001e24    00000014     ti_msp_dl_config.o (.rodata.gTIMER_0TimerConfig)
+                  00001e38    0000000a     ti_msp_dl_config.o (.rodata.gBLUETOOTH_UARTConfig)
+                  00001e42    0000000a     ti_msp_dl_config.o (.rodata.gUART_0Config)
+                  00001e4c    0000000a     ti_msp_dl_config.o (.rodata.gUART_3Config)
+                  00001e56    00000002     ti_msp_dl_config.o (.rodata.gBLUETOOTH_UARTClockConfig)
+                  00001e58    00000008     ti_msp_dl_config.o (.rodata.gBUZZERConfig)
+                  00001e60    00000008     ti_msp_dl_config.o (.rodata.gPWM_ServoConfig)
+                  00001e68    00000008     ti_msp_dl_config.o (.rodata.gTB6612_PWMConfig)
+                  00001e70    00000003     ti_msp_dl_config.o (.rodata.gPWM_ServoClockConfig)
+                  00001e73    00000003     ti_msp_dl_config.o (.rodata.gTB6612_PWMClockConfig)
+                  00001e76    00000003     ti_msp_dl_config.o (.rodata.gTIMER_0ClockConfig)
+                  00001e79    00000002     ti_msp_dl_config.o (.rodata.gI2C_1ClockConfig)
+                  00001e7b    00000002     ti_msp_dl_config.o (.rodata.gUART_0ClockConfig)
+                  00001e7d    00000002     ti_msp_dl_config.o (.rodata.gUART_3ClockConfig)
+                  00001e7f    00000001     --HOLE-- [fill = 0]
+
+.init_array 
+*          0    00000000    00000000     UNINITIALIZED
+
+.binit     0    00000000    00000000     
+
+.bss       0    20200000    0000049e     UNINITIALIZED
+                  20200000    00000264     bluetooth.o (.bss.g_bluetooth)
+                  20200264    000000bc     (.common:gPWM_ServoBackup)
+                  20200320    000000bc     (.common:gTB6612_PWMBackup)
+                  202003dc    00000050     l520_motor_control.o (.bss.g_channels)
+                  2020042c    00000030     (.common:gUART_3Backup)
+                  2020045c    00000008     l520_motor.o (.bss.g_applied_pwm)
+                  20200464    00000008     encoder.o (.bss.g_encoder_counts)
+                  2020046c    00000008     bsp_openmv_usart.o (.bss.rx_buf)
+                  20200474    00000004     bsp_port_bluetooth_uart.o (.bss.g_bluetooth_uart_errors)
+                  20200478    00000004     bsp_port_time.o (.bss.g_bsp_time_ms)
+                  2020047c    00000004     (.common:g_l520_open_loop_applied_pwm_a)
+                  20200480    00000004     (.common:g_l520_open_loop_applied_pwm_b)
+                  20200484    00000004     (.common:g_l520_open_loop_enabled_a)
+                  20200488    00000004     (.common:g_l520_open_loop_enabled_b)
+                  2020048c    00000004     (.common:g_l520_open_loop_error_count)
+                  20200490    00000004     (.common:g_l520_open_loop_requested_pwm_counts)
+                  20200494    00000004     (.common:g_l520_open_loop_run_count)
+                  20200498    00000004     (.common:g_l520_open_loop_run_requested)
+                  2020049c    00000002     l520_motor.o (.bss.g_enabled)
+
+.data      0    202004a0    0000008d     UNINITIALIZED
+                  202004a0    00000080     usart.o (.data.recv0_buff)
+                  20200520    00000004     bsp_openmv_usart.o (.data.openmv_distance)
+                  20200524    00000002     usart.o (.data.recv0_length)
+                  20200526    00000001     bsp_port_key.o (.data.g_key_event_mask)
+                  20200527    00000001     bsp_openmv_usart.o (.data.line_idx)
+                  20200528    00000001     bsp_openmv_usart.o (.data.line_overflow)
+                  20200529    00000001     bsp_openmv_usart.o (.data.openmv_new_data)
+                  2020052a    00000001     usart.o (.data.recv0_flag)
+                  2020052b    00000001     bsp_openmv_usart.o (.data.rx_idx)
+                  2020052c    00000001     bsp_openmv_usart.o (.data.rx_invalid_line)
+
+.stack     0    20207e00    00000200     UNINITIALIZED
+                  20207e00    00000004     libc.a : boot_cortex_m.c.obj (.stack)
+                  20207e04    000001fc     --HOLE--
+
+__llvm_prf_cnts 
+*          0    20200000    00000000     UNINITIALIZED
+
+__llvm_prf_bits 
+*          0    20200000    00000000     UNINITIALIZED
+
+MODULE SUMMARY
+
+       Module                         code   ro data   rw data
+       ------                         ----   -------   -------
+    ..\tmp\
+       l520_dual_open_loop_empty.o    1156   0         32     
+    +--+------------------------------+------+---------+---------+
+       Total:                         1156   0         32     
+                                                              
+    .\
+       startup_mspm0g350x_ticlang.o   6      192       0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         6      192       0      
+                                                              
+    .\BSP\Drivers\Bluetooth\
+       bluetooth.o                    76     0         612    
+    +--+------------------------------+------+---------+---------+
+       Total:                         76     0         612    
+                                                              
+    .\BSP\Drivers\Encoder\
+       encoder.o                      204    0         8      
+    +--+------------------------------+------+---------+---------+
+       Total:                         204    0         8      
+                                                              
+    .\BSP\Drivers\Key\
+       key.o                          16     0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         16     0         0      
+                                                              
+    .\BSP\Drivers\L520Motor\
+       l520_motor.o                   320    0         10     
+    +--+------------------------------+------+---------+---------+
+       Total:                         320    0         10     
+                                                              
+    .\BSP\Port\MSPM0\
+       bsp_port_l520_motor.o          212    0         0      
+       usart.o                        68     0         131    
+       bsp_port_encoder.o             146    0         0      
+       bsp_port_bluetooth_uart.o      128    0         4      
+       bsp_port_time.o                108    0         4      
+       bsp_port_key.o                 108    0         1      
+       bsp_irq_mspm0.o                96     0         0      
+       bsp_port_openmv_uart.o         8      0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         874    0         140    
+                                                              
+    .\BSP\Portable\L520MotorControl\
+       l520_motor_control.o           440    0         80     
+    +--+------------------------------+------+---------+---------+
+       Total:                         440    0         80     
+                                                              
+    .\BSP\Portable\MotorSpeedControl\
+       motor_speed_control.o          264    0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         264    0         0      
+                                                              
+    .\BSP\Portable\OpenMV\
+       bsp_openmv_usart.o             244    0         17     
+    +--+------------------------------+------+---------+---------+
+       Total:                         244    0         17     
+                                                              
+    .\syscfg\
+       ti_msp_dl_config.o             1584   94        424    
+    +--+------------------------------+------+---------+---------+
+       Total:                         1584   94        424    
+                                                              
+    D:/ti/mspm0_sdk_2_08_00_03/source/ti/driverlib/lib/ticlang/m0p/mspm0g1x0x_g3x0x/driverlib.a
+       dl_timer.o                     608    0         0      
+       dl_uart.o                      90     0         0      
+       dl_i2c.o                       38     0         0      
+       dl_common.o                    10     0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         746    0         0      
+                                                              
+    D:\ti\ccs2051\ccs\tools\compiler\ti-cgt-armllvm_4.0.4.LTS\lib\armv6m-ti-none-eabi/c/libc.a
+       aeabi_ctype.S.obj              0      257       0      
+       copy_decompress_lzss.c.obj     124    0         0      
+       atoi.c.obj                     64     0         0      
+       autoinit.c.obj                 60     0         0      
+       boot_cortex_m.c.obj            40     0         0      
+       copy_decompress_none.c.obj     18     0         0      
+       memcpy16.S.obj                 18     0         0      
+       copy_zero_init.c.obj           16     0         0      
+       memset16.S.obj                 14     0         0      
+       exit.c.obj                     6      0         0      
+       pre_init.c.obj                 4      0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         364    257       0      
+                                                              
+    D:\ti\ccs2051\ccs\tools\compiler\ti-cgt-armllvm_4.0.4.LTS\lib\armv6m-ti-none-eabi/c/libsysbm.a
+       hostexit.c.obj                 4      0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         4      0         0      
+                                                              
+    D:\ti\ccs2051\ccs\tools\compiler\ti-cgt-armllvm_4.0.4.LTS\lib\armv6m-ti-none-eabi/libclang_rt.builtins.a
+       addsf3.S.obj                   216    0         0      
+       mulsf3.S.obj                   140    0         0      
+       divsf3.S.obj                   130    0         0      
+       comparesf2.S.obj               118    0         0      
+       aeabi_fcmp.S.obj               98     0         0      
+       floatsisf.S.obj                60     0         0      
+       muldsi3.S.obj                  58     0         0      
+       fixsfsi.S.obj                  56     0         0      
+       floatunsisf.S.obj              40     0         0      
+       aeabi_memset.S.obj             12     0         0      
+       aeabi_memcpy.S.obj             8      0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         936    0         0      
+                                                              
+       Stack:                         0      0         512    
+       Linker Generated:              0      44        0      
+    +--+------------------------------+------+---------+---------+
+       Grand Total:                   7234   587       1835   
+
+
+LINKER GENERATED COPY TABLES
+
+__TI_cinit_table @ 00001e9c records: 2, size/record: 8, table size: 16
+	.bss: load addr=00001e8c, load size=00000008 bytes, run addr=20200000, run size=0000049e bytes, compression=zero_init
+	.data: load addr=00001e94, load size=00000008 bytes, run addr=202004a0, run size=0000008d bytes, compression=lzss
+
+
+LINKER GENERATED HANDLER TABLE
+
+__TI_handler_table @ 00001e80 records: 3, size/record: 4, table size: 12
+	index: 0, handler: __TI_decompress_lzss
+	index: 1, handler: __TI_decompress_none
+	index: 2, handler: __TI_zero_init
+
+
+GLOBAL SYMBOLS: SORTED ALPHABETICALLY BY Name 
+
+address   name                                  
+-------   ----                                  
+00000987  ADC0_IRQHandler                       
+00000987  ADC1_IRQHandler                       
+00000987  AES_IRQHandler                        
+00001531  Bluetooth_OnRxByte                    
+00001d06  C$$EXIT                               
+00000987  CANFD0_IRQHandler                     
+00000987  DAC0_IRQHandler                       
+00001ca9  DL_Common_delayCycles                 
+00001a1d  DL_I2C_setClockConfig                 
+00000785  DL_Timer_initFourCCPWMMode            
+00000989  DL_Timer_initTimerMode                
+00001b05  DL_Timer_setCaptCompUpdateMethod      
+00001b75  DL_Timer_setCaptureCompareOutCtl      
+00001c35  DL_Timer_setCaptureCompareValue       
+00001b21  DL_Timer_setClockConfig               
+00001661  DL_UART_init                          
+00001bfd  DL_UART_setClockConfig                
+00000987  DMA_IRQHandler                        
+00000987  Default_Handler                       
+000016a9  Encoder_CountsToRpm                   
+00001a45  Encoder_OnPhaseAEdge                  
+00001a65  Encoder_OnPhaseBEdge                  
+00001a85  Encoder_Reset                         
+000019a5  Encoder_SnapshotAndClear              
+00000987  GROUP0_IRQHandler                     
+00001b8d  GROUP1_IRQHandler                     
+00001d07  HOSTexit                              
+00000987  HardFault_Handler                     
+00000987  I2C0_IRQHandler                       
+00000987  I2C1_IRQHandler                       
+00001cc7  Key_Init                              
+00001ccf  Key_ReadMask                          
+00001c45  L520_MotorControl_OnTick10ms          
+0000157d  L520_Motor_Enable                     
+00001bd5  L520_Motor_GetAppliedPwm              
+00001aa5  L520_Motor_Init                       
+00001ba5  L520_Motor_IsEnabled                  
+00000d0d  L520_Motor_SetSignedPwm               
+00001cb3  MotorSpeedPI_Reset                    
+00000889  MotorSpeedPI_Update                   
+00000987  NMI_Handler                           
+00000a85  OpenMV_RxByte                         
+00000987  PendSV_Handler                        
+00000987  RTC_IRQHandler                        
+00001d0b  Reset_Handler                         
+00000987  SPI0_IRQHandler                       
+00000987  SPI1_IRQHandler                       
+00000987  SVC_Handler                           
+00000db5  SYSCFG_DL_BLUETOOTH_UART_init         
+00001285  SYSCFG_DL_BUZZER_init                 
+00000631  SYSCFG_DL_GPIO_init                   
+00001439  SYSCFG_DL_I2C_1_init                  
+00000e51  SYSCFG_DL_PWM_Servo_init              
+000015c9  SYSCFG_DL_SYSCTL_init                 
+00001b3d  SYSCFG_DL_SYSTICK_init                
+00000ee5  SYSCFG_DL_TB6612_PWM_init             
+0000189d  SYSCFG_DL_TIMER_0_init                
+000012f5  SYSCFG_DL_UART_0_init                 
+00001365  SYSCFG_DL_UART_3_init                 
+0000148d  SYSCFG_DL_init                        
+00000ffd  SYSCFG_DL_initPower                   
+00001cd7  SysTick_Handler                       
+00000987  TIMA0_IRQHandler                      
+00000987  TIMA1_IRQHandler                      
+00001bbd  TIMG0_IRQHandler                      
+00000987  TIMG12_IRQHandler                     
+00000987  TIMG6_IRQHandler                      
+00000987  TIMG7_IRQHandler                      
+00000987  TIMG8_IRQHandler                      
+00001c0f  TI_memcpy_small                       
+00001c75  TI_memset_small                       
+000016ed  UART0_IRQHandler                      
+00000987  UART1_IRQHandler                      
+00001cdf  UART2_IRQHandler                      
+00001ac5  UART3_IRQHandler                      
+20208000  __STACK_END                           
+00000200  __STACK_SIZE                          
+00000000  __TI_ATRegion0_region_sz              
+00000000  __TI_ATRegion0_src_addr               
+00000000  __TI_ATRegion0_trg_addr               
+00000000  __TI_ATRegion1_region_sz              
+00000000  __TI_ATRegion1_src_addr               
+00000000  __TI_ATRegion1_trg_addr               
+00000000  __TI_ATRegion2_region_sz              
+00000000  __TI_ATRegion2_src_addr               
+00000000  __TI_ATRegion2_trg_addr               
+00001e9c  __TI_CINIT_Base                       
+00001eac  __TI_CINIT_Limit                      
+00001eac  __TI_CINIT_Warm                       
+00001e80  __TI_Handler_Table_Base               
+00001e8c  __TI_Handler_Table_Limit              
+000017e9  __TI_auto_init_nobinit_nopinit        
+00001209  __TI_decompress_lzss                  
+00001c21  __TI_decompress_none                  
+ffffffff  __TI_pprof_out_hndl                   
+ffffffff  __TI_prof_data_size                   
+ffffffff  __TI_prof_data_start                  
+00000000  __TI_static_base__                    
+00001c65  __TI_zero_init                        
+00000b83  __addsf3                              
+00001d20  __aeabi_ctype_table_                  
+00001d20  __aeabi_ctype_table_C                 
+000018d5  __aeabi_f2iz                          
+00000b83  __aeabi_fadd                          
+000013d5  __aeabi_fcmpeq                        
+00001411  __aeabi_fcmpge                        
+00001425  __aeabi_fcmpgt                        
+000013fd  __aeabi_fcmple                        
+000013e9  __aeabi_fcmplt                        
+00001085  __aeabi_fdiv                          
+00000f71  __aeabi_fmul                          
+00000b79  __aeabi_fsub                          
+00001771  __aeabi_i2f                           
+00001c85  __aeabi_memclr                        
+00001c85  __aeabi_memclr4                       
+00001c85  __aeabi_memclr8                       
+00001ce9  __aeabi_memcpy                        
+00001ce9  __aeabi_memcpy4                       
+00001ce9  __aeabi_memcpy8                       
+000019cd  __aeabi_ui2f                          
+ffffffff  __binit__                             
+00001825  __cmpsf2                              
+00001085  __divsf3                              
+00001825  __eqsf2                               
+000018d5  __fixsfsi                             
+00001771  __floatsisf                           
+000019cd  __floatunsisf                         
+000017ad  __gesf2                               
+000017ad  __gtsf2                               
+00001825  __lesf2                               
+00001825  __ltsf2                               
+UNDEFED   __mpu_init                            
+00001861  __muldsi3                             
+00000f71  __mulsf3                              
+00001825  __nesf2                               
+20207e00  __stack                               
+20200000  __start___llvm_prf_bits               
+20200000  __start___llvm_prf_cnts               
+20200000  __stop___llvm_prf_bits                
+20200000  __stop___llvm_prf_cnts                
+00000b79  __subsf3                              
+000019f5  _c_int00_noargs                       
+UNDEFED   _system_post_cinit                    
+00001d0f  _system_pre_init                      
+00001d01  abort                                 
+00001731  atoi                                  
+ffffffff  binit                                 
+00001109  bsp_port_bluetooth_uart_irq_handler   
+00001cf1  bsp_port_encoder_enter_critical       
+00001cbd  bsp_port_encoder_exit_critical        
+00001189  bsp_port_encoder_group1_irq_handler   
+00001979  bsp_port_key_group1_irq_handler       
+00001c91  bsp_port_key_init                     
+00001945  bsp_port_key_read_mask                
+00001615  bsp_port_l520_motor_init_safe         
+0000190d  bsp_port_l520_motor_set_direction     
+00001be9  bsp_port_l520_motor_set_driver_enabled
+00001ae5  bsp_port_l520_motor_set_pwm           
+00001b59  bsp_port_l520_motor_set_safe_stop     
+00001cf9  bsp_port_openmv_rx_feed               
+000014e1  bsp_port_time_init                    
+00001c9d  bsp_port_time_ms                      
+00001c55  bsp_port_time_systick_irq_handler     
+20200264  gPWM_ServoBackup                      
+20200320  gTB6612_PWMBackup                     
+2020042c  gUART_3Backup                         
+2020047c  g_l520_open_loop_applied_pwm_a        
+20200480  g_l520_open_loop_applied_pwm_b        
+20200484  g_l520_open_loop_enabled_a            
+20200488  g_l520_open_loop_enabled_b            
+2020048c  g_l520_open_loop_error_count          
+20200490  g_l520_open_loop_requested_pwm_counts 
+20200494  g_l520_open_loop_run_count            
+20200498  g_l520_open_loop_run_requested        
+00000000  interruptVectors                      
+000000c1  main                                  
+20200520  openmv_distance                       
+20200529  openmv_new_data                       
+202004a0  recv0_buff                            
+2020052a  recv0_flag                            
+20200524  recv0_length                          
+
+
+GLOBAL SYMBOLS: SORTED BY Symbol Address 
+
+address   name                                  
+-------   ----                                  
+00000000  __TI_ATRegion0_region_sz              
+00000000  __TI_ATRegion0_src_addr               
+00000000  __TI_ATRegion0_trg_addr               
+00000000  __TI_ATRegion1_region_sz              
+00000000  __TI_ATRegion1_src_addr               
+00000000  __TI_ATRegion1_trg_addr               
+00000000  __TI_ATRegion2_region_sz              
+00000000  __TI_ATRegion2_src_addr               
+00000000  __TI_ATRegion2_trg_addr               
+00000000  __TI_static_base__                    
+00000000  interruptVectors                      
+000000c1  main                                  
+00000200  __STACK_SIZE                          
+00000631  SYSCFG_DL_GPIO_init                   
+00000785  DL_Timer_initFourCCPWMMode            
+00000889  MotorSpeedPI_Update                   
+00000987  ADC0_IRQHandler                       
+00000987  ADC1_IRQHandler                       
+00000987  AES_IRQHandler                        
+00000987  CANFD0_IRQHandler                     
+00000987  DAC0_IRQHandler                       
+00000987  DMA_IRQHandler                        
+00000987  Default_Handler                       
+00000987  GROUP0_IRQHandler                     
+00000987  HardFault_Handler                     
+00000987  I2C0_IRQHandler                       
+00000987  I2C1_IRQHandler                       
+00000987  NMI_Handler                           
+00000987  PendSV_Handler                        
+00000987  RTC_IRQHandler                        
+00000987  SPI0_IRQHandler                       
+00000987  SPI1_IRQHandler                       
+00000987  SVC_Handler                           
+00000987  TIMA0_IRQHandler                      
+00000987  TIMA1_IRQHandler                      
+00000987  TIMG12_IRQHandler                     
+00000987  TIMG6_IRQHandler                      
+00000987  TIMG7_IRQHandler                      
+00000987  TIMG8_IRQHandler                      
+00000987  UART1_IRQHandler                      
+00000989  DL_Timer_initTimerMode                
+00000a85  OpenMV_RxByte                         
+00000b79  __aeabi_fsub                          
+00000b79  __subsf3                              
+00000b83  __addsf3                              
+00000b83  __aeabi_fadd                          
+00000d0d  L520_Motor_SetSignedPwm               
+00000db5  SYSCFG_DL_BLUETOOTH_UART_init         
+00000e51  SYSCFG_DL_PWM_Servo_init              
+00000ee5  SYSCFG_DL_TB6612_PWM_init             
+00000f71  __aeabi_fmul                          
+00000f71  __mulsf3                              
+00000ffd  SYSCFG_DL_initPower                   
+00001085  __aeabi_fdiv                          
+00001085  __divsf3                              
+00001109  bsp_port_bluetooth_uart_irq_handler   
+00001189  bsp_port_encoder_group1_irq_handler   
+00001209  __TI_decompress_lzss                  
+00001285  SYSCFG_DL_BUZZER_init                 
+000012f5  SYSCFG_DL_UART_0_init                 
+00001365  SYSCFG_DL_UART_3_init                 
+000013d5  __aeabi_fcmpeq                        
+000013e9  __aeabi_fcmplt                        
+000013fd  __aeabi_fcmple                        
+00001411  __aeabi_fcmpge                        
+00001425  __aeabi_fcmpgt                        
+00001439  SYSCFG_DL_I2C_1_init                  
+0000148d  SYSCFG_DL_init                        
+000014e1  bsp_port_time_init                    
+00001531  Bluetooth_OnRxByte                    
+0000157d  L520_Motor_Enable                     
+000015c9  SYSCFG_DL_SYSCTL_init                 
+00001615  bsp_port_l520_motor_init_safe         
+00001661  DL_UART_init                          
+000016a9  Encoder_CountsToRpm                   
+000016ed  UART0_IRQHandler                      
+00001731  atoi                                  
+00001771  __aeabi_i2f                           
+00001771  __floatsisf                           
+000017ad  __gesf2                               
+000017ad  __gtsf2                               
+000017e9  __TI_auto_init_nobinit_nopinit        
+00001825  __cmpsf2                              
+00001825  __eqsf2                               
+00001825  __lesf2                               
+00001825  __ltsf2                               
+00001825  __nesf2                               
+00001861  __muldsi3                             
+0000189d  SYSCFG_DL_TIMER_0_init                
+000018d5  __aeabi_f2iz                          
+000018d5  __fixsfsi                             
+0000190d  bsp_port_l520_motor_set_direction     
+00001945  bsp_port_key_read_mask                
+00001979  bsp_port_key_group1_irq_handler       
+000019a5  Encoder_SnapshotAndClear              
+000019cd  __aeabi_ui2f                          
+000019cd  __floatunsisf                         
+000019f5  _c_int00_noargs                       
+00001a1d  DL_I2C_setClockConfig                 
+00001a45  Encoder_OnPhaseAEdge                  
+00001a65  Encoder_OnPhaseBEdge                  
+00001a85  Encoder_Reset                         
+00001aa5  L520_Motor_Init                       
+00001ac5  UART3_IRQHandler                      
+00001ae5  bsp_port_l520_motor_set_pwm           
+00001b05  DL_Timer_setCaptCompUpdateMethod      
+00001b21  DL_Timer_setClockConfig               
+00001b3d  SYSCFG_DL_SYSTICK_init                
+00001b59  bsp_port_l520_motor_set_safe_stop     
+00001b75  DL_Timer_setCaptureCompareOutCtl      
+00001b8d  GROUP1_IRQHandler                     
+00001ba5  L520_Motor_IsEnabled                  
+00001bbd  TIMG0_IRQHandler                      
+00001bd5  L520_Motor_GetAppliedPwm              
+00001be9  bsp_port_l520_motor_set_driver_enabled
+00001bfd  DL_UART_setClockConfig                
+00001c0f  TI_memcpy_small                       
+00001c21  __TI_decompress_none                  
+00001c35  DL_Timer_setCaptureCompareValue       
+00001c45  L520_MotorControl_OnTick10ms          
+00001c55  bsp_port_time_systick_irq_handler     
+00001c65  __TI_zero_init                        
+00001c75  TI_memset_small                       
+00001c85  __aeabi_memclr                        
+00001c85  __aeabi_memclr4                       
+00001c85  __aeabi_memclr8                       
+00001c91  bsp_port_key_init                     
+00001c9d  bsp_port_time_ms                      
+00001ca9  DL_Common_delayCycles                 
+00001cb3  MotorSpeedPI_Reset                    
+00001cbd  bsp_port_encoder_exit_critical        
+00001cc7  Key_Init                              
+00001ccf  Key_ReadMask                          
+00001cd7  SysTick_Handler                       
+00001cdf  UART2_IRQHandler                      
+00001ce9  __aeabi_memcpy                        
+00001ce9  __aeabi_memcpy4                       
+00001ce9  __aeabi_memcpy8                       
+00001cf1  bsp_port_encoder_enter_critical       
+00001cf9  bsp_port_openmv_rx_feed               
+00001d01  abort                                 
+00001d06  C$$EXIT                               
+00001d07  HOSTexit                              
+00001d0b  Reset_Handler                         
+00001d0f  _system_pre_init                      
+00001d20  __aeabi_ctype_table_                  
+00001d20  __aeabi_ctype_table_C                 
+00001e80  __TI_Handler_Table_Base               
+00001e8c  __TI_Handler_Table_Limit              
+00001e9c  __TI_CINIT_Base                       
+00001eac  __TI_CINIT_Limit                      
+00001eac  __TI_CINIT_Warm                       
+20200000  __start___llvm_prf_bits               
+20200000  __start___llvm_prf_cnts               
+20200000  __stop___llvm_prf_bits                
+20200000  __stop___llvm_prf_cnts                
+20200264  gPWM_ServoBackup                      
+20200320  gTB6612_PWMBackup                     
+2020042c  gUART_3Backup                         
+2020047c  g_l520_open_loop_applied_pwm_a        
+20200480  g_l520_open_loop_applied_pwm_b        
+20200484  g_l520_open_loop_enabled_a            
+20200488  g_l520_open_loop_enabled_b            
+2020048c  g_l520_open_loop_error_count          
+20200490  g_l520_open_loop_requested_pwm_counts 
+20200494  g_l520_open_loop_run_count            
+20200498  g_l520_open_loop_run_requested        
+202004a0  recv0_buff                            
+20200520  openmv_distance                       
+20200524  recv0_length                          
+20200529  openmv_new_data                       
+2020052a  recv0_flag                            
+20207e00  __stack                               
+20208000  __STACK_END                           
+ffffffff  __TI_pprof_out_hndl                   
+ffffffff  __TI_prof_data_size                   
+ffffffff  __TI_prof_data_start                  
+ffffffff  __binit__                             
+ffffffff  binit                                 
+UNDEFED   __mpu_init                            
+UNDEFED   _system_post_cinit                    
+
+[181 symbols]
