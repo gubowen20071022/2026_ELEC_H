@@ -15,7 +15,6 @@ RaceController 按职责拆分为配置、纯逻辑、界面和状态机编排�
 | `RaceController_FLOWCHART.md` | 状态机和判圈流程图 | 否 |
 | `../LineTracker/square_line_tracker.c/.h` | K2=1时的角点检测、150 ms前探和MPU原地转向状态机 | 否 |
 | `../HeadingHold/heading_hold.c/.h` | K2=2时内部读取yaw并输出定航向直行命令 | 否 |
-| `../StartupServo/startup_servo.c/.h` | 启动阶段270°舵机回零、往返扫描和锁定 | 是，通过 Servo 驱动 |
 | `../ChassisDrive/chassis_drive.c/.h` | 保留前进/转向混合语义、管理使能并锁存电机故障 | 否，通过 DifferentialDrive |
 
 `race_lap_tracker` 和 `race_selection` 不依赖 MSPM0 寄存器、按键驱动、OLED、
@@ -126,23 +125,6 @@ void App_UpdateSelection(uint32_t now)
 失败显示 `MOTOR ERROR`。RaceController 不再初始化 MotorBoard UART、配置旧驱动板
 PID、请求 `$MSPD` 或解析其速度反馈。
 
-## 启动舵机扫描
-
-当前默认关闭启动舵机扫描，初始化后会直接进入完整的5000 ms定圈窗口。需要恢复
-扫描时，将 `race_controller_config.h` 中的 `RACE_STARTUP_SERVO_ENABLED` 改为
-`1` 并重新编译即可。
-
-启用后，RaceController 初始化完成会先进入 `RACE_STATE_SERVO_ALIGNING`。这一阶段车辆保持
-停车，`StartupServo_Task()` 每 50 ms 将 PB9 上的270°位置舵机移动5°：先从
-初始化中心角回到0°，再持续执行 `0° -> 270° -> 0°` 往返扫描。
-
-OpenMV UART 行匹配器产生停止事件后，StartupServo 不再更新角度，但不会关闭
-TIMA0 PWM，因此舵机继续保持扭矩。RaceController 随后才调用
-`RaceSelection_Init()`，完整的5000 ms定圈窗口从该时刻开始。
-
-停止行的具体格式尚未确定，当前匹配函数默认返回 `false`。确定协议后只需修改
-OpenMV 接收模块中的行匹配函数，普通距离数据不会触发舵机锁定。
-
 ## 修改新逻辑时的边界
 
 - 调整比赛参数只修改 `race_controller_config.h`。
@@ -150,6 +132,5 @@ OpenMV 接收模块中的行匹配函数，普通距离数据不会触发舵机�
 - 修改按键选择行为优先扩展 `race_selection`，不要把消抖重新写入主循环。
 - 修改页面只调整 `race_controller_ui`，显示函数不负责状态转移。
 - 修改正方形循迹优先调整 `square_line_tracker`，不要改动圆弧模式的 `LineWalking()`。
-- 修改启动扫描轨迹只调整独立的 `BSP/Portable/StartupServo` 模块。
 - 电机运动学混合集中在 `ChassisDrive`；PID、速度和巡线参数仍以现有模块为唯一来源。
 - 不需要、也不允许为了这些 Portable 逻辑修改 SysConfig 生成文件。

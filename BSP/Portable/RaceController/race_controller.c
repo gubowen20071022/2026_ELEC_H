@@ -12,20 +12,14 @@
 #include "../../Drivers/GrayscaleSensor/grayscale_sensor.h"
 #include "../../Drivers/Key/key.h"
 #include "../../Drivers/MosfetDriver/mosfet_driver.h"
-#include "../../Drivers/Servo/servo.h"
 #include "../../Port/MSPM0/bsp_port_openmv_uart.h"
 #include "../../Port/MSPM0/bsp_port_time.h"
 #include "../../Port/MSPM0/usart.h"
 #include "../Attitude/attitude.h"
-#include "../BluetoothLink/bluetooth_link.h"
 #include "../ChassisDrive/chassis_drive.h"
 #include "../HeadingHold/heading_hold.h"
 #include "../LineTracker/app_irtracking.h"
 #include "../LineTracker/square_line_tracker.h"
-#include "../OpenMV/bsp_openmv_usart.h"
-#if RACE_STARTUP_SERVO_ENABLED
-#include "../StartupServo/startup_servo.h"
-#endif
 
 static const RaceSelectionConfig g_selection_config = {
     RACE_SELECT_WINDOW_MS,
@@ -57,7 +51,6 @@ static RaceLapEvent g_square_lap_event;
 static uint32_t g_last_display_ms;
 static uint32_t g_last_stop_ms;
 static uint32_t g_finish_beep_started_ms;
-static bool g_bluetooth_initialized;
 
 static void race_stop(void)
 {
@@ -132,26 +125,6 @@ static void race_start_selection(uint32_t now)
     printf("RaceController selection started (%u ms)\r\n",
            (unsigned int)RACE_SELECT_WINDOW_MS);
 }
-
-#if RACE_STARTUP_SERVO_ENABLED
-static void race_servo_aligning_task(uint32_t now)
-{
-    StartupServo_Task(now, OpenMV_StartupStopEventPending());
-
-    if (StartupServo_IsLocked()) {
-        race_start_selection(now);
-        return;
-    }
-    if ((uint32_t)(now - g_last_stop_ms) >= RACE_STOP_PERIOD_MS) {
-        g_last_stop_ms = now;
-        race_stop();
-    }
-    if ((uint32_t)(now - g_last_display_ms) >= RACE_DISPLAY_PERIOD_MS) {
-        g_last_display_ms = now;
-        RaceControllerUI_ShowServoSearch(StartupServo_GetAngle());
-    }
-}
-#endif
 
 static void race_finish_selection(uint32_t now)
 {
@@ -362,17 +335,13 @@ void RaceController_Init(void)
 
     USART_Init();
     bsp_port_time_init();
-    OpenMV_ResetStartupStopEvent();
     bsp_port_openmv_uart_init();
     RaceControllerUI_Init();
-    g_bluetooth_initialized = BluetoothLink_Init(BLUETOOTH_LINK_ROLE_MASTER);
-    RaceControllerUI_SetBluetoothStatus(g_bluetooth_initialized, false);
     Grayscale_Sensor_Init();
     Buzzer_Init();
     /* PB2 remains low unless a later application action explicitly enables it. */
     (void)MosfetDriver_Init();
     Key_Init();
-    Servo_Init();
 
     if (!ChassisDrive_Init()) {
         race_enter_fault("MOTOR ERROR");
@@ -399,18 +368,7 @@ void RaceController_Init(void)
     g_completed_laps = 0U;
     g_finish_beep_active = false;
     g_square_lap_pending = false;
-#if RACE_STARTUP_SERVO_ENABLED
-    StartupServo_Init(now);
-    g_state = RACE_STATE_SERVO_ALIGNING;
-    g_last_display_ms = now - RACE_DISPLAY_PERIOD_MS;
-    g_last_stop_ms = now;
-    Buzzer_Off();
-    RaceControllerUI_ShowServoSearch(StartupServo_GetAngle());
-    printf("RaceController waiting for OpenMV; startup servo scanning\r\n");
-#else
-    printf("RaceController startup servo scan disabled\r\n");
     race_start_selection(now);
-#endif
 }
 
 void RaceController_Loop(void)
@@ -419,16 +377,7 @@ void RaceController_Loop(void)
 
     Attitude_Task();
     now = bsp_port_time_ms();
-    BluetoothLink_Task(now);
-    RaceControllerUI_SetBluetoothStatus(g_bluetooth_initialized,
-                                        BluetoothLink_IsConnected());
-
     switch (g_state) {
-#if RACE_STARTUP_SERVO_ENABLED
-        case RACE_STATE_SERVO_ALIGNING:
-            race_servo_aligning_task(now);
-            break;
-#endif
         case RACE_STATE_SELECTING:
             race_selecting_task(now);
             break;

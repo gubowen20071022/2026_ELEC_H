@@ -1,8 +1,6 @@
 #include "bsp_openmv_usart.h"
 #include <stdlib.h>
 
-#define OPENMV_LINE_BUF_LEN 32U
-
 /*
  * 本文件只处理一种最简单的 OpenMV 数据格式：距离文本。
  * 推荐 OpenMV 端发送：
@@ -26,14 +24,6 @@ static uint8_t rx_idx = 0;
  */
 static uint8_t rx_invalid_line = 0;
 
-/* Full UART line reserved for the future startup-stop message matcher. */
-static char line_buf[OPENMV_LINE_BUF_LEN];
-static uint8_t line_idx = 0;
-static uint8_t line_overflow = 0;
-
-/* Set in the UART RX interrupt and read by the RaceController main loop. */
-static volatile uint8_t startup_stop_event = 0;
-
 /*
  * OpenMV 距离结果，单位 cm。
  * volatile 表示它们会在 UART 中断里改、在 main 主循环里读，防止编译器优化错。
@@ -46,37 +36,11 @@ static void OpenMV_ResetRx(void)
 {
     rx_idx = 0;
 }
-
 /* 一整行处理完后，恢复到“准备接收下一行”的状态。 */
 static void OpenMV_ResetLine(void)
 {
     rx_idx = 0;
     rx_invalid_line = 0;
-    line_idx = 0;
-    line_overflow = 0;
-}
-
-/*
- * Extension point for the final OpenMV stop message.
- * Keep this disabled until the exact UART line format is agreed.
- */
-static bool OpenMV_IsStartupStopLine(const char *line, uint8_t length)
-{
-    (void)line;
-    (void)length;
-    return false;
-}
-
-static void OpenMV_RecordLineByte(uint8_t c)
-{
-    if (line_overflow) {
-        return;
-    }
-    if (line_idx < (OPENMV_LINE_BUF_LEN - 1U)) {
-        line_buf[line_idx++] = (char)c;
-    } else {
-        line_overflow = 1U;
-    }
 }
 
 /*
@@ -109,15 +73,10 @@ void OpenMV_RxByte(uint8_t c)
     /* '\n' 或 '\r' 表示一行结束，可以尝试提交这次距离。 */
     if (c == '\n' || c == '\r')
     {
-        if (!line_overflow && OpenMV_IsStartupStopLine(line_buf, line_idx)) {
-            startup_stop_event = 1U;
-        }
         OpenMV_CommitDistance();
     }
     else
     {
-        OpenMV_RecordLineByte(c);
-
         if (!rx_invalid_line && c >= '0' && c <= '9') {
             /* 数字字符才真正写入 rx_buf。 */
             if (rx_idx < sizeof(rx_buf) - 1) {
@@ -141,14 +100,4 @@ void OpenMV_RxByte(uint8_t c)
             OpenMV_ResetRx();
         }
     }
-}
-
-void OpenMV_ResetStartupStopEvent(void)
-{
-    startup_stop_event = 0U;
-}
-
-bool OpenMV_StartupStopEventPending(void)
-{
-    return startup_stop_event != 0U;
 }

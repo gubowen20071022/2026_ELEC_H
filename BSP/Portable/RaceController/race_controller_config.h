@@ -1,11 +1,6 @@
 #ifndef RACE_CONTROLLER_CONFIG_H
 #define RACE_CONTROLLER_CONFIG_H
 
-/* Set to 1 to restore the OpenMV-gated startup servo sweep. */
-#ifndef RACE_STARTUP_SERVO_ENABLED
-#define RACE_STARTUP_SERVO_ENABLED      0
-#endif
-
 /* Race state timing. */
 #define RACE_SELECT_WINDOW_MS          5000U
 #define RACE_KEY_POLL_MS               10U

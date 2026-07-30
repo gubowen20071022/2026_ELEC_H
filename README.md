@@ -39,7 +39,6 @@ EightWayTrack 是基于 TI MSPM0G3507 的小车固件工程。当前 `empty.c` �
 | OpenMV 完整视觉协议 | `BSP/openmv/yb_protocol.c` | 已实现解析框架，但 `Car_Auto_Drive = 0` 时不执行协议动作 |
 | 二维码 / AprilTag / 人脸 / 人体 / 手势 / OCR / 路标 / 障碍处理 | `BSP/Motor/app_motor.c`、`BSP/openmv/yb_protocol.c` | 处理函数存在，当前主流程未调用 `Pto_Loop()` |
 | 轻量任务调度器 | `BSP/scheduler.c` | 已实现任务注册和 1ms tick，但 `main()` 未使用 |
-| WHEELTEC APP蓝牙模块 | `BSP/Drivers/Bluetooth/` | 主机每100 ms发送PING；支持`@BT:CMD:<字符>`向从机FIFO发送应用自定义字符命令 |
 
 ## 硬件与外设连接
 
@@ -54,7 +53,7 @@ EightWayTrack 是基于 TI MSPM0G3507 的小车固件工程。当前 `empty.c` �
 | SDK | mspm0_sdk 2.08.00.03 | 见 `empty.syscfg` 生成参数 |
 | CPUCLK | 32 MHz | `CPUCLK_FREQ = 32000000` |
 | SYSOSC | Base frequency | `SYSCFG_DL_SYSCTL_init()` 中设置 |
-| MFCLK | 已使能，4 MHz | 三路 UART 均使用 MFCLK |
+| MFCLK | 已使能，4 MHz | UART0 和 UART3 使用 MFCLK |
 | HFXT / SYSPLL | 关闭 | 生成代码中调用 `DL_SYSCTL_disableHFXT()`、`DL_SYSCTL_disableSYSPLL()` |
 | SysTick | 启动后重配为 1 ms 周期 | SysConfig 初始为 1 us，`bsp_port_time_init()` 建立单调毫秒时基 |
 | 低功耗模式 | SLEEP0 | 生成代码注释标明 |
@@ -82,8 +81,6 @@ EightWayTrack 是基于 TI MSPM0G3507 的小车固件工程。当前 `empty.c` �
 | 调试串口 | `UART_0_INST` / UART0 RX | PA11 | 输入 | USART接收缓冲，比赛逻辑不消费 |
 | OpenMV 串口 | `UART_3_INST` / UART3 TX | PA26 | 输出 | 预留发送到 OpenMV，当前主流程基本不用 |
 | OpenMV 串口 | `UART_3_INST` / UART3 RX | PA25 | 输入 | 接收 OpenMV 距离文本 |
-| 蓝牙串口 | `BLUETOOTH_UART_INST` / UART2 TX | PA21 | 输出 | 连接蓝牙模块RXD，模块当前未接入主循环 |
-| 蓝牙串口 | `BLUETOOTH_UART_INST` / UART2 RX | PA22 | 输入 | 连接蓝牙模块TXD，RX中断接收 |
 | OLED I2C | `I2C_1_INST` / I2C1 SDA | PA16 | 开漏复用 | SSD1306 OLED 数据线 |
 | OLED I2C | `I2C_1_INST` / I2C1 SCL | PA15 | 开漏复用 | SSD1306 OLED 时钟线 |
 | MPU6050 软件 I2C | `I2C_SDA_PIN` | PA0 | 开漏双向 | MPU6050 SDA，地址 `0x68` |
@@ -100,8 +97,6 @@ EightWayTrack 是基于 TI MSPM0G3507 的小车固件工程。当前 `empty.c` �
 | 自定义按键 | `KEY_K4` | PA23 | 输入 | SysConfig 保留，当前入口不使用 |
 | TM1650 软件总线 | `TM1650_GPIO_I2C1_SDA0_PIN` | PA8 | 开漏双向 | 数码管 SDA，释放时由外部电阻上拉到 3.3 V |
 | TM1650 软件总线 | `TM1650_GPIO_I2C1_SCL0_PIN` | PA9 | 开漏双向 | 数码管 SCL，半周期初值 5 us |
-| **舵机PWM** | **PWM_Servo_INST / TIMA0 CCP0** | **PB8** | **输出** | **180° 舵机控制信号（50Hz PWM）** |
-| **舵机PWM** | **PWM_Servo_INST / TIMA0 CCP1** | **PB9** | **输出** | **270° 舵机控制信号（50Hz PWM）** |
 | **蜂鸣器PWM** | **BUZZER_INST / TIMG12 CCP1** | **PB24** | **输出** | **约2.46kHz PWM蜂鸣器信号** |
 | L520 双路PWM | `TB6612_PWM_INST` / TIMA1 CCP0/1 | PB2 / PB3 | PWM 输出 | 10 kHz，3200 counts；名称为历史标签 |
 | L520 方向GPIO | `TB6612_DIR_*` | PA7 / PA18 / PA24 / PA27 | 输出 | `IN1/IN2/PWM` Profile A，停止时全部拉低 |
@@ -120,7 +115,6 @@ EightWayTrack 是基于 TI MSPM0G3507 的小车固件工程。当前 `empty.c` �
 | --- | --- | --- | --- |
 | UART0 | 波特率 | 115200 bps | 8N1，无硬件流控，使用 MFCLK |
 | UART3 | 波特率 | 115200 bps | 8N1，无硬件流控，RX 中断 |
-| UART2蓝牙 | 波特率 | 9600 bps | 实际9598.08 bps，8N1，MFCLK 4 MHz，RX中断，无DMA |
 | I2C1 | 总线速度 | 400 kHz | Fast mode，控制器模式，OLED 地址为 `0x3C` |
 | I2C1 | 时钟源 | BUSCLK / 1 | 生成代码中 `DL_I2C_CLOCK_BUSCLK` |
 | MPU6050 软件 I2C | 位周期 | 5 us 高 + 5 us 低及软件开销 | GPIO模拟，不占用 I2C0/I2C1 |
@@ -135,16 +129,14 @@ EightWayTrack 是基于 TI MSPM0G3507 的小车固件工程。当前 `empty.c` �
 | 中断 / 资源 | 使能位置 | 用途 |
 | --- | --- | --- |
 | `UART_0_INST_INT_IRQN` | `USART_Init()` | UART0调试输出和接收缓冲 |
-| `UART_3_INST_INT_IRQN` | `bsp_port_openmv_uart_init()` | OpenMV文本接收和启动停止事件 |
-| `BLUETOOTH_UART_INST_INT_IRQN` | `Bluetooth_Init()` | UART2 RX和错误中断，运行时优先级2 |
+| `UART_3_INST_INT_IRQN` | `bsp_port_openmv_uart_init()` | OpenMV距离文本接收 |
 | SysTick | `bsp_port_time_init()` | 1 ms 单调时基，用于比赛状态机、MPU时效和显示调度；优先级 3 |
 
 旧 UART1 电机板发送路径已由 `BSP_USE_LEGACY_MOTOR_UART=0` 隔离；
 生成配置中已无 UART1 和 DMA_CH0，不会初始化或发送旧电机帧。
 
-Bluetooth 配置由 SysConfig 保留，当前入口以主机模式启用。运行时主动使用
-UART0、UART3、GrayS GPIO、K1/K2、MPU6050软件I2C、TIMA1电机
-PWM/方向/共享使能、蜂鸣器PWM、OLED I2C1 和 SysTick。
+运行时主动使用 UART0、UART3、GrayS GPIO、K1/K2、MPU6050软件I2C、
+TIMA1电机PWM/方向/共享使能、蜂鸣器PWM、OLED I2C1 和 SysTick。
 
 ### L520 双路开环循迹电机
 
@@ -204,7 +196,6 @@ OUT         -> 输出当前通道的黑白线检测结果
 - MPU6050 的 PA0/PA1 软件 I2C 必须使用到 3.3 V 的外部上拉，禁止接 5 V 上拉。
 - 电机驱动板串口必须与 MSP UART1 保持 115200 bps、8N1。
 - OpenMV 端若只使用当前距离接收功能，发送简单文本距离即可，不要混用完整 `$...#` 协议帧。
-- 蓝牙使用UART2：PA21 TX接模块RXD、PA22 RX接模块TXD，9600 bps、8N1，并确认模块串口逻辑电平兼容3.3 V。
 
 ## 软件目录结构
 
@@ -221,10 +212,7 @@ EightWayTrack/
 │   ├── grayscale_sensor/           # 8 路灰度传感器读取
 │   ├── Eight_Tracking/             # 巡线算法和 PID 相关代码
 │   ├── Motor/                      # 电机协议、运动控制、视觉动作函数
-│   ├── Drivers/Bluetooth/          # WHEELTEC APP蓝牙公共API和队列
 │   ├── Drivers/L520Motor/           # L520有符号PWM安全策略和迁移文档
-│   ├── Portable/BluetoothLink/     # 主从PING/ACK连接确认和超时
-│   ├── Portable/BluetoothProtocol/ # 可移植命令解析、超时和遥测格式
 │   ├── Portable/OpenLoopLineTracker/ # 当前启用的纯开环差速循迹逻辑
 │   ├── OLED/                       # SSD1306 OLED 驱动和字库
 │   └── openmv/                     # OpenMV 串口接收和完整视觉协议解析
@@ -632,257 +620,6 @@ BSP/
 
 ---
 
-## 双舵机控制功能
-
-### 功能概述
-
-项目已集成双舵机PWM控制驱动，支持同时控制180°和270°两种舵机。采用硬件PWM生成标准舵机控制信号，CPU占用极低。
-
-**特性：**
-- 双通道独立控制（180° + 270° 舵机）
-- 硬件PWM生成，50Hz标准频率
-- 精确角度控制（500-2500μs脉宽范围）
-- 0.1°级角度精度
-- 初始化自动归中，避免启动抖动
-- 无需中断支持，完全硬件驱动
-
-### 硬件连接
-
-| 舵机类型 | 信号引脚 | 供电 | 说明 |
-|---------|---------|------|------|
-| 180° 舵机 | PB8 (TIMA0_CCP0) | 外部5V | 通道0，角度范围0-180° |
-| 270° 舵机 | PB9 (TIMA0_CCP1) | 外部5V | 通道1，角度范围0-270° |
-
-⚠️ **重要注意事项：**
-1. **外部供电必须**：舵机需要外部5V供电，不能使用MCU的3.3V供电（电流不足且电压不匹配）
-2. **共地连接**：MCU GND必须与舵机电源GND连接，否则PWM信号无效
-3. **信号线连接**：舵机信号线（通常为橙色或白色）连接到PB8/PB9
-4. **电源线连接**：舵机电源线（红色）连接到外部5V，GND（黑色或棕色）连接到共地
-
-**接线示意：**
-```
-MSPM0G3507          180° Servo          270° Servo
-  PB8 ────────────── Signal ───────────────────────
-  PB9 ──────────────────────────────── Signal
-  GND ────────────── GND ──────────── GND
-                     5V+ ←──────────── 5V+ ←─── 外部5V电源
-```
-
-### SysConfig配置
-
-**TIMA0 PWM配置（已完成）：**
-
-1. **Timer基本配置**
-   - Timer实例：TIMA0
-   - 模式：Periodic（周期模式）
-   - PWM模式：启用
-   - 时钟源：BUSCLK (32MHz)
-   - 时钟分频：8 (CLOCK_DIVIDE_8)
-   - 预分频：200 (prescale = 199+1)
-   - 定时器周期：400 counts（20ms @ 20kHz）
-
-2. **PWM通道配置**
-   - Channel 0 (180° 舵机)：
-     - 引脚：PB8 (TIMA0_CCP0)
-     - 占空比：7.5% (1500μs中心位置)
-     - 极性：反相 (inverted = true)
-   - Channel 1 (270° 舵机)：
-     - 引脚：PB9 (TIMA0_CCP1)
-     - 占空比：6.75% (1350μs中心位置)
-     - 极性：反相 (inverted = true)
-
-**配置已完成，无需手动修改SysConfig**
-
-### API使用示例
-
-**基础使用：**
-
-```c
-#include "BSP/Drivers/Servo/servo.h"
-
-int main(void)
-{
-    // 系统初始化
-    SYSCFG_DL_init();
-    
-    // 初始化舵机（自动归中：180°舵机→90°，270°舵机→135°）
-    Servo_Init();
-    
-    // 等待舵机稳定
-    delay_ms(1000);
-    
-    while (1) {
-        // 控制180°舵机
-        Servo_SetAngle(0);      // 转到0°
-        delay_ms(1000);
-        Servo_SetAngle(90);     // 转到90°
-        delay_ms(1000);
-        Servo_SetAngle(180);    // 转到180°
-        delay_ms(1000);
-        
-        // 控制270°舵机
-        Servo270_SetAngle(0);   // 转到0°
-        delay_ms(1000);
-        Servo270_SetAngle(135); // 转到135°
-        delay_ms(1000);
-        Servo270_SetAngle(270); // 转到270°
-        delay_ms(1000);
-        
-        // 读取当前角度
-        uint8_t angle1 = Servo_GetAngle();
-        uint16_t angle2 = Servo270_GetAngle();
-        printf("Servo1: %d°, Servo2: %d°\r\n", angle1, angle2);
-    }
-}
-```
-
-**集成到主程序（可选）：**
-
-如需在主程序中使用舵机，在`car_core.c`中添加：
-
-```c
-#include "../../Drivers/Servo/servo.h"
-
-void car_system_init(void)
-{
-    // ... 现有初始化代码 ...
-    
-    // 舵机初始化
-    Servo_Init();
-    printf("Servo initialized\r\n");
-}
-
-void car_system_loop(void)
-{
-    // 根据需要控制舵机
-    // 例如：超声波扫描、云台控制等
-}
-```
-
-### API参考
-
-**初始化函数：**
-```c
-void Servo_Init(void);  // 初始化舵机系统，自动归中
-```
-
-**180° 舵机控制：**
-```c
-void Servo_SetAngle(uint8_t angle);      // 设置角度（0-180°）
-uint8_t Servo_GetAngle(void);            // 读取当前角度
-```
-
-**270° 舵机控制：**
-```c
-void Servo270_SetAngle(uint16_t angle);  // 设置角度（0-270°）
-uint16_t Servo270_GetAngle(void);        // 读取当前角度
-```
-
-### 配置参数
-
-可调参数位于 `BSP/Port/MSPM0/bsp_port_config.h`：
-
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `BSP_USE_SERVO` | 1 | 使能舵机功能 |
-| `BSP_SERVO1_MAX_ANGLE` | 180 | 180° 舵机最大角度 |
-| `BSP_SERVO1_CENTER_ANGLE` | 90 | 180° 舵机中心角度 |
-| `BSP_SERVO2_MAX_ANGLE` | 270 | 270° 舵机最大角度 |
-| `BSP_SERVO2_CENTER_ANGLE` | 135 | 270° 舵机中心角度 |
-| `BSP_SERVO_MIN_PULSE_US` | 500 | 最小脉宽（0°位置） |
-| `BSP_SERVO_MAX_PULSE_US` | 2500 | 最大脉宽（180°/270°位置） |
-| `BSP_SERVO_PWM_FREQ_HZ` | 50 | PWM频率 |
-
-### 代码结构
-
-```text
-BSP/
-├── Drivers/Servo/
-│   ├── servo.h                      # 驱动接口（角度控制API）
-│   ├── servo.c                      # 驱动实现（角度转换逻辑）
-│   └── README.md                    # 详细使用文档
-├── Port/MSPM0/
-│   ├── bsp_port_servo.h/.c          # 硬件适配层（PWM控制）
-│   └── bsp_port_config.h            # 配置宏定义
-└── 配置文件/
-    └── empty.syscfg                 # SysConfig PWM配置
-```
-
-### 脉宽与角度对应关系
-
-| 角度 | 脉宽 | 占空比(20ms周期) | 说明 |
-|------|------|------------------|------|
-| 0° | 500μs | 2.5% | 最小角度位置 |
-| 90° | 1500μs | 7.5% | 180° 舵机中心位置 |
-| 135° | 1750μs | 8.75% | 270° 舵机中心位置 |
-| 180° | 2500μs | 12.5% | 180° 舵机最大角度 |
-| 270° | 2500μs | 12.5% | 270° 舵机最大角度 |
-
-**计算公式：**
-```
-脉宽(μs) = 500 + (角度 / 最大角度) × 2000
-```
-
-### 测试方法
-
-1. 完成硬件连接（外部5V供电+共地+信号线）
-2. 编译并下载程序
-3. 上电后观察舵机是否自动归中（90°和135°）
-4. 使用示例代码测试角度控制
-5. 用示波器测量PB8/PB9的PWM信号：
-   - 频率：50Hz（20ms周期）
-   - 脉宽范围：500-2500μs
-   - 极性：正常高电平有效（因为inverted设置）
-
-### 故障排查
-
-**舵机不动作：**
-- 检查外部5V供电是否正常
-- 检查共地连接是否可靠
-- 检查舵机信号线是否连接到正确引脚（PB8/PB9）
-- 用示波器检查PWM信号是否输出
-
-**舵机抖动：**
-- 检查供电电流是否充足（单个舵机峰值电流可达1A）
-- 检查供电滤波电容（建议100μF以上）
-- 延长初始化后的稳定等待时间
-
-**角度不准确：**
-- 不同品牌舵机脉宽范围可能不同，调整`BSP_SERVO_MIN/MAX_PULSE_US`
-- 检查舵机机械限位是否正常
-- 校准舵机中心位置
-
-**PWM信号异常：**
-- 检查TIMA0配置是否正确
-- 确认时钟树配置正确（32MHz BUSCLK）
-- 检查SysConfig生成的代码
-
-### 应用场景
-
-- 机器人关节控制
-- 云台（双轴）控制
-- 智能车转向系统
-- 摄像头方向调节
-- 机械臂执行器
-- 飞行器舵面控制
-
-### 性能指标
-
-| 指标 | 数值 |
-|------|------|
-| 角度精度 | ~0.1° |
-| 响应时间 | 取决于舵机型号（通常60°/0.1s） |
-| CPU占用 | 几乎为0（纯硬件PWM） |
-| 内存占用 | 8字节（两个角度变量） |
-| 代码大小 | ~0.5KB |
-
-### 详细文档
-
-完整使用文档和SysConfig配置指南请参考：
-- `BSP/Drivers/Servo/README.md`：完整使用说明
-- `BSP/Drivers/Servo/MIGRATION_REPORT.md`：迁移完成报告
-4. **盲区**：< 2cm无法测量
-5. **信号干扰**：超声波模块应远离电机和PWM线
 
 ---
 
@@ -981,7 +718,7 @@ Buzzer_SetCompare(30);
 当前已完成的 SysConfig 配置为：
 
 1. DriverLib PWM 实例名：`BUZZER`。
-2. TimerG 外设：`TIMG12`，不占用舵机使用的 `TIMA0`。
+2. TimerG 外设：`TIMG12`。
 3. PWM通道：CCP1，生成宏 `GPIO_BUZZER_C1_IDX`。
 4. 输出引脚：PB24。
 5. PWM 模式：Edge-aligned up。
@@ -1011,7 +748,7 @@ BSP/
 2. 调用 `Buzzer_On()`，用示波器确认 PB24 输出约 2.46kHz PWM。
 3. 确认开启比较值为 `390 / 13000`，约 3% 占空比。
 4. 调用 `Buzzer_Off()`，确认输出关闭。
-5. 调用 `Buzzer_Toggle()`，确认状态可反复切换且舵机 PWM 不受影响。
+5. 调用 `Buzzer_Toggle()`，确认状态可反复切换且 PWM 输出稳定。
 
 ## 大功率 MOSFET 驱动模块
 

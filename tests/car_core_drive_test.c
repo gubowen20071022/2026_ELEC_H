@@ -35,7 +35,6 @@ void OLED_ShowStr(unsigned char x, unsigned char y, unsigned char ch[],
     (void)ch;
     (void)text_size;
 }
-void Servo_Init(void) {}
 int Attitude_Init(void) { return 0; }
 void Attitude_Task(void) {}
 void Buzzer_Init(void) {}

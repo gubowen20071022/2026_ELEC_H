@@ -4,7 +4,6 @@
 #include "bsp_port_motor_uart.h"
 #endif
 #include "bsp_port_openmv_uart.h"
-#include "bsp_port_bluetooth_uart.h"
 #include "bsp_port_key.h"
 #include "bsp_port_time.h"
 #include "ti_msp_dl_config.h"
@@ -21,7 +20,6 @@
  *   - UART_0_INST_IRQHandler: 调试串口（保留，可选迁移）
  *   - UART_1_INST_IRQHandler: legacy motor UART, compiled only when enabled
  *   - UART_3_INST_IRQHandler: OpenMV串口（RX）
- *   - BLUETOOTH_UART_INST_IRQHandler: Bluetooth UART2 (RX + errors)
  *   - SysTick_Handler: shared 1ms monotonic timebase
  */
 
@@ -98,17 +96,6 @@ void UART_3_INST_IRQHandler(void)
         rx_byte = DL_UART_Main_receiveData(BSP_OPENMV_UART_INST);
         bsp_port_openmv_rx_feed(rx_byte);
     }
-}
-
-/**
- * @brief UART2 Bluetooth interrupt dispatcher.
- *
- * The port layer drains RX bytes into the Bluetooth driver's bounded ring and
- * records UART errors. Parsing and telemetry formatting stay in main context.
- */
-void BLUETOOTH_UART_INST_IRQHandler(void)
-{
-    bsp_port_bluetooth_uart_irq_handler();
 }
 
 /**

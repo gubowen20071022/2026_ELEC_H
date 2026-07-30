@@ -31,7 +31,6 @@ int g_line_speed = 300;
 void USART_Init(void) {}
 void bsp_port_time_init(void) {}
 uint32_t bsp_port_time_ms(void) { return g_now_ms; }
-void OpenMV_ResetStartupStopEvent(void) {}
 void bsp_port_openmv_uart_init(void) {}
 void Grayscale_Sensor_Init(void) {}
 void Grayscale_Sensor_Read_All(uint16_t *values)
@@ -48,7 +47,6 @@ void Buzzer_Off(void) {}
 bool MosfetDriver_Init(void) { return true; }
 void Key_Init(void) {}
 bool Key_IsPressed(KeyId_t key) { return g_keys[key]; }
-void Servo_Init(void) {}
 
 bool ChassisDrive_Init(void)
 {

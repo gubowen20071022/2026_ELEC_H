@@ -15,7 +15,6 @@ flowchart LR
     RC --> LAP["race_lap_tracker.c<br/>两种模式统一MPU判圈"]
     RC --> UI["race_controller_ui.c<br/>OLED 页面"]
     RC --> SQUARE["../LineTracker/square_line_tracker.c<br/>正方形循迹与直角状态机"]
-    RC --> STARTUP["../StartupServo<br/>舵机回零、扫描与锁定"]
     RC --> EXIST["现有 Attitude / LineWalking / ChassisDrive API"]
 
     NEW1["其他 Portable 逻辑"] -.可单独复用.-> SEL
@@ -36,7 +35,6 @@ flowchart TD
     E --> F["Attitude_Task()<br/>更新 MPU6050 姿态"]
     F --> H{"当前状态"}
 
-    H -->|SERVO_ALIGNING| A1["舵机扫描并等待 OpenMV"]
     H -->|SELECTING| S["执行 5 秒选择流程"]
     H -->|RUNNING| R["按模式循迹并执行对应计圈"]
     H -->|FINISHED| N["处理 500 ms 完成蜂鸣"]
@@ -44,8 +42,7 @@ flowchart TD
     H -->|FAULT| X["保持停车"]
     H -->|非法状态| XF["进入 FAULT<br/>显示 STATE ERROR"]
 
-    A1 --> J["返回主循环"]
-    S --> J
+    S --> J["返回主循环"]
     R --> J
     N --> P["每 50 ms 重发零速"]
     Z --> P
@@ -55,7 +52,6 @@ flowchart TD
     J --> D
 ```
 
-- 舵机扫描期间按键不计数；按键读取只存在于 `SELECTING`。
 - `FINISHED`、`WAIT_NO_LAPS`、`FAULT` 不再调用 `LineWalking()`。
 - RaceController 不初始化 MotorBoard UART，也不读取旧速度反馈。
 
@@ -64,19 +60,14 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["RaceController_Init()"] --> B["清零航向跟踪状态"]
-    B --> C["初始化 UART、时间、OLED、灰度、按键、蜂鸣器和舵机"]
+    B --> C["初始化 UART、时间、OLED、灰度、按键和蜂鸣器"]
     C --> C1["ChassisDrive_Init()<br/>保持停车和失能"]
     C1 -->|失败| FM["停车并失能<br/>状态 = FAULT<br/>OLED: MOTOR ERROR"]
     C1 -->|成功| D["Attitude_Init()"]
     D --> E{"MPU6050 初始化成功?"}
     E -->|否| FA["停车<br/>状态 = FAULT<br/>OLED: MPU ERROR"]
     E -->|是| H["发送零速"]
-    H --> S0["状态 = SERVO_ALIGNING<br/>蜂鸣器关闭"]
-    S0 --> S1["舵机从135°回到0°<br/>持续0°→270°→0°扫描"]
-    S1 --> S2{"OpenMV停止事件?"}
-    S2 -->|否| S1
-    S2 -->|是| S3["锁定当前角度<br/>保持PWM扭矩"]
-    S3 --> I["初始化RaceSelection<br/>状态 = SELECTING<br/>蜂鸣器开启<br/>记录5秒起点"]
+    H --> I["初始化RaceSelection<br/>状态 = SELECTING<br/>蜂鸣器开启<br/>记录5秒起点"]
 
     I --> J["每 50 ms 发送零速"]
     J --> K{"达到 10 ms 按键周期?"}

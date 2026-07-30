@@ -33,10 +33,6 @@
 #define BSP_DEBUG_UART_INST           UART_0_INST
 #define BSP_DEBUG_UART_INT_IRQn       UART_0_INST_INT_IRQN
 
-#define BSP_BLUETOOTH_UART_INST       BLUETOOTH_UART_INST
-#define BSP_BLUETOOTH_UART_INT_IRQn   BLUETOOTH_UART_INST_INT_IRQN
-#define BSP_BLUETOOTH_UART_IRQ_PRIORITY 2U
-
 //=====================================================================================
 // NRF24L01 software-SPI configuration
 //=====================================================================================
@@ -157,27 +153,6 @@
 #define BSP_OLED_I2C_ADDR             0x3C    // OLED I2C从机地址
 #define BSP_OLED_CTRL_BYTE            0x00    // 控制字节（命令）
 #define BSP_OLED_DATA_BYTE            0x40    // 数据字节
-
-//=====================================================================================
-// Servo Configuration (双舵机控制)
-//=====================================================================================
-#define BSP_USE_SERVO                 1       // 使能舵机功能
-
-// 硬件资源配置
-#define BSP_SERVO_TIMER_INST          PWM_Servo_INST      // TIMA0 实例
-#define BSP_SERVO_CH0_INDEX           DL_TIMER_CC_0_INDEX // 180° 舵机（通道0）
-#define BSP_SERVO_CH1_INDEX           DL_TIMER_CC_1_INDEX // 270° 舵机（通道1）
-
-// 舵机类型参数
-#define BSP_SERVO1_MAX_ANGLE          180     // 180° 舵机最大角度
-#define BSP_SERVO1_CENTER_ANGLE       90      // 180° 舵机中心角度
-#define BSP_SERVO2_MAX_ANGLE          270     // 270° 舵机最大角度
-#define BSP_SERVO2_CENTER_ANGLE       135     // 270° 舵机中心角度
-
-// PWM 信号参数
-#define BSP_SERVO_MIN_PULSE_US        500     // 最小脉宽 (0°)
-#define BSP_SERVO_MAX_PULSE_US        2500    // 最大脉宽 (180°/270°)
-#define BSP_SERVO_PWM_FREQ_HZ         50      // PWM 频率 50Hz (20ms周期)
 
 //=====================================================================================
 // Buzzer PWM Configuration

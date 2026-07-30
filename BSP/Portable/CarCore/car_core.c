@@ -13,7 +13,6 @@
 #include "../../Port/MSPM0/bsp_port_time.h"
 #include "../Attitude/attitude.h"
 #include <stdio.h>
-#include "BSP/Drivers/Servo/servo.h"
 
 #if BSP_USE_KEY_INPUT
 #include "../../Drivers/Key/key.h"
@@ -54,9 +53,6 @@ void car_system_init(void)
     // OLED初始化
     OLED_Init();
     OLED_CLS();
-    //servo 初始化
-    Servo_Init();
-
 #if BSP_USE_MPU6050
     {
         int attitude_status = Attitude_Init();

@@ -6,7 +6,6 @@
 #include "race_selection.h"
 
 typedef enum {
-    RACE_STATE_SERVO_ALIGNING,
     RACE_STATE_SELECTING,
     RACE_STATE_WAIT_NO_LAPS,
     RACE_STATE_RUNNING,
