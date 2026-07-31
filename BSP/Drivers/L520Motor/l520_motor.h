@@ -26,6 +26,7 @@ bool L520_Motor_SetPairSignedPwm(int32_t motor_a_pwm_counts,
                                  int32_t motor_b_pwm_counts);
 void L520_Motor_Stop(L520_MotorId id);
 void L520_Motor_StopAll(void);
+void L520_Motor_BrakeAll(void);
 bool L520_Motor_IsEnabled(L520_MotorId id);
 int32_t L520_Motor_GetAppliedPwm(L520_MotorId id);
 bool L520_Motor_GetStatus(L520_MotorStatus *status);

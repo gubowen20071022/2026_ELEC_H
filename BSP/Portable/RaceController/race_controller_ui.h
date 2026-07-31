@@ -4,17 +4,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "race_selection.h"
+#include "../VehicleMotion/ball_balance_feedforward.h"
 
 void RaceControllerUI_Init(void);
 void RaceControllerUI_Task(uint32_t now_ms);
-void RaceControllerUI_ShowSelection(uint32_t remaining_ms,
-                                    uint8_t target_laps,
-                                    RaceTrackMode track_mode);
-void RaceControllerUI_StartRunning(void);
-void RaceControllerUI_ShowRunning(RaceTrackMode track_mode, bool turning);
-void RaceControllerUI_ShowFault(const char *message);
-void RaceControllerUI_ShowNoLaps(void);
-void RaceControllerUI_ShowFinished(void);
+void RaceControllerUI_SetBalanceTelemetry(
+    const BallBalanceFeedforwardOutput *balance);
+void RaceControllerUI_ShowTelemetry(const char *status,
+                                    uint32_t elapsed_ms,
+                                    float distance_m,
+                                    float speed_mps);
 
 #endif

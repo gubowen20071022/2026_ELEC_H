@@ -10,7 +10,6 @@ void USART_Init(void)
 {
 	// SYSCFG初始化
 	// SYSCFG initialization
-	SYSCFG_DL_init();
 	//清除串口中断标志
 	//Clear the serial port interrupt flag
 	NVIC_ClearPendingIRQ(UART_0_INST_INT_IRQN);

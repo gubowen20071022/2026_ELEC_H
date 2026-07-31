@@ -27,6 +27,7 @@ bool DifferentialDrive_SetArmed(bool armed);
 bool DifferentialDrive_SetOpenLoopPermille(int16_t left_permille,
                                            int16_t right_permille);
 void DifferentialDrive_Stop(void);
+void DifferentialDrive_Brake(void);
 bool DifferentialDrive_GetStatus(DifferentialDriveStatus *status);
 
 #endif

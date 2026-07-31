@@ -2990,6 +2990,8 @@ u8 mpu_dmp_init(void)
 //yaw: heading angle 	accuracy: 0.1°	 range: -180.0° <---> +180.0°
 //Return value: 0, normal
 // 				Others, failed
+#define MPU_DMP_MAX_FIFO_FRAMES_PER_CALL 2U
+
 u8 mpu_dmp_get_data(float *pitch,float *roll,float *yaw)
 {
 	float q0=1.0f,q1=0.0f,q2=0.0f,q3=0.0f;
@@ -3009,7 +3011,8 @@ u8 mpu_dmp_get_data(float *pitch,float *roll,float *yaw)
 		if(sensors&INV_WXYZ_QUAT)
 			have_quat = 1;
 		drain_count++;
-	} while ((more != 0U) && (drain_count < 32U));
+	} while ((more != 0U) &&
+	         (drain_count < MPU_DMP_MAX_FIFO_FRAMES_PER_CALL));
 	/* Gyro and accel data are written to the FIFO by the DMP in chip frame and hardware units.
 	 * This behavior is convenient because it keeps the gyro and accel outputs of dmp_read_fifo and mpu_read_fifo consistent.
 	**/

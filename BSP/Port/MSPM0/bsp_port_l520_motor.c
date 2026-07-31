@@ -7,9 +7,8 @@
 #if !defined(TB6612_PWM_INST) || !defined(GPIO_TB6612_PWM_C0_IDX) || \
     !defined(GPIO_TB6612_PWM_C1_IDX) || !defined(TB6612_DIR_PORT) || \
     !defined(TB6612_DIR_AIN1_PIN) || !defined(TB6612_DIR_AIN2_PIN) || \
-    !defined(TB6612_DIR_BIN1_PIN) || !defined(TB6612_DIR_BIN2_PIN) || \
-    !defined(TB6612_STBY_PORT) || !defined(TB6612_STBY_PIN_4_PIN)
-#error "BSP_USE_L520_MOTOR requires the generated dual-PWM, direction, and enable resources."
+    !defined(TB6612_DIR_BIN1_PIN) || !defined(TB6612_DIR_BIN2_PIN)
+#error "BSP_USE_L520_MOTOR requires the generated dual-PWM and direction resources."
 #endif
 
 static uint32_t direction_pin_1(uint8_t motor_id)
@@ -24,6 +23,11 @@ static uint32_t direction_pin_2(uint8_t motor_id)
 
 void bsp_port_l520_motor_init_safe(void)
 {
+#if BSP_L520_HAS_ENABLE_PIN
+    DL_GPIO_initDigitalOutput(BSP_L520_ENABLE_IOMUX);
+    DL_GPIO_clearPins(BSP_L520_ENABLE_PORT, BSP_L520_ENABLE_PIN);
+    DL_GPIO_enableOutput(BSP_L520_ENABLE_PORT, BSP_L520_ENABLE_PIN);
+#endif
     bsp_port_l520_motor_set_driver_enabled(false);
     bsp_port_l520_motor_set_pwm(0U, 0U);
     bsp_port_l520_motor_set_pwm(1U, 0U);
@@ -34,11 +38,15 @@ void bsp_port_l520_motor_init_safe(void)
 
 void bsp_port_l520_motor_set_driver_enabled(bool enabled)
 {
+#if BSP_L520_HAS_ENABLE_PIN
     if (enabled) {
         DL_GPIO_setPins(BSP_L520_ENABLE_PORT, BSP_L520_ENABLE_PIN);
     } else {
         DL_GPIO_clearPins(BSP_L520_ENABLE_PORT, BSP_L520_ENABLE_PIN);
     }
+#else
+    (void)enabled;
+#endif
 }
 
 void bsp_port_l520_motor_set_direction(uint8_t motor_id, bool positive)
@@ -59,6 +67,12 @@ void bsp_port_l520_motor_set_safe_stop(uint8_t motor_id)
 {
     DL_GPIO_clearPins(BSP_L520_DIRECTION_PORT,
                       direction_pin_1(motor_id) | direction_pin_2(motor_id));
+}
+
+void bsp_port_l520_motor_set_fast_brake(uint8_t motor_id)
+{
+    DL_GPIO_setPins(BSP_L520_DIRECTION_PORT,
+                    direction_pin_1(motor_id) | direction_pin_2(motor_id));
 }
 
 void bsp_port_l520_motor_set_pwm(uint8_t motor_id, uint16_t compare_counts)
@@ -83,6 +97,7 @@ void bsp_port_l520_motor_set_direction(uint8_t motor_id, bool positive)
     (void)positive;
 }
 void bsp_port_l520_motor_set_safe_stop(uint8_t motor_id) { (void)motor_id; }
+void bsp_port_l520_motor_set_fast_brake(uint8_t motor_id) { (void)motor_id; }
 void bsp_port_l520_motor_set_pwm(uint8_t motor_id, uint16_t compare_counts)
 {
     (void)motor_id;

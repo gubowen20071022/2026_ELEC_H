@@ -54,7 +54,7 @@
                                     <listOptionValue value="${PROJECT_ROOT}/BSP/Portable/LineTracker"/>
                                     <listOptionValue value="${PROJECT_ROOT}/BSP/Portable/OpenMV"/>
                                     <listOptionValue value="${PROJECT_ROOT}/BSP/Portable/CarCore"/>
-                                    <listOptionValue value="&quot;${PROJECT_ROOT}/BSP/Drivers/Buzzer&quot;-I&quot;${PROJECT_ROOT}/BSP/Drivers/Key&quot;-I&quot;${PROJECT_ROOT}/BSP/Portable/Motor/LapSelector&quot;-I&quot;${PROJECT_ROOT}/BSP/Drivers/MotorBoard&quot;"/>
+                                    <listOptionValue value="&quot;${PROJECT_ROOT}/BSP/Drivers/Key&quot;-I&quot;${PROJECT_ROOT}/BSP/Portable/Motor/LapSelector&quot;-I&quot;${PROJECT_ROOT}/BSP/Drivers/MotorBoard&quot;"/>
                                     <listOptionValue value="&quot;${PROJECT_ROOT}/BSP/Portable/StartupServo&quot;-I&quot;${PROJECT_ROOT}/BSP/Portable/RaceController&quot;-I&quot;${PROJECT_ROOT}/BSP/Portable/PID&quot;"/>
                                     <listOptionValue value="${PROJECT_ROOT}/BSP/Portable/MPU6050Mahony"/>
                                     <listOptionValue value="${PROJECT_ROOT}/BSP/Drivers/MPU6050"/>

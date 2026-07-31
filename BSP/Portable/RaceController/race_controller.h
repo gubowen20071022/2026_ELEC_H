@@ -1,14 +1,14 @@
 #ifndef RACE_CONTROLLER_H
 #define RACE_CONTROLLER_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
-#include "race_selection.h"
-
 typedef enum {
-    RACE_STATE_SELECTING,
-    RACE_STATE_WAIT_NO_LAPS,
+    RACE_STATE_WAIT_START = 0,
+    RACE_STATE_START_DELAY,
     RACE_STATE_RUNNING,
+    RACE_STATE_BRAKING,
     RACE_STATE_FINISHED,
     RACE_STATE_FAULT
 } RaceControllerState;
@@ -16,10 +16,9 @@ typedef enum {
 void RaceController_Init(void);
 void RaceController_Loop(void);
 
-uint8_t RaceController_GetTargetLaps(void);
-uint8_t RaceController_GetCompletedLaps(void);
-RaceTrackMode RaceController_GetTrackMode(void);
-uint8_t RaceController_GetModePressCount(void);
 RaceControllerState RaceController_GetState(void);
+uint32_t RaceController_GetElapsedMs(void);
+float RaceController_GetDistanceM(void);
+float RaceController_GetSpeedMps(void);
 
 #endif

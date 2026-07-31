@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -6,6 +7,7 @@
 
 GPIO_Regs g_test_gpio_a;
 GPIO_Regs g_test_gpio_b;
+TIMG_Regs g_test_encoder_sample_timer;
 uint32_t g_test_gpio_a_level;
 uint32_t g_test_gpio_b_level;
 uint64_t g_test_input_iomux_mask;
@@ -15,6 +17,10 @@ uint32_t g_test_enabled_gpio_a;
 uint32_t g_test_enabled_gpio_b;
 uint32_t g_test_disabled_output_a;
 uint32_t g_test_disabled_output_b;
+uint32_t g_test_timer_pending_interrupt;
+bool g_test_timer_started;
+bool g_test_timer_irq_enabled;
+uint32_t g_test_timer_irq_priority;
 
 int main(void)
 {

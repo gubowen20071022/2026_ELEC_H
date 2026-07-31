@@ -3,8 +3,6 @@
 
 #include <stdint.h>
 #include "ti_msp_dl_config.h"
-#include "../../Port/MSPM0/delay.h"
-#include "../../Port/MSPM0/usart.h"
 
 //=====================================================================================
 //  引脚配置接口 (Pin Configuration)

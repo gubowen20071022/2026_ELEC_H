@@ -63,10 +63,11 @@ uint8_t bsp_port_grayscale_read_out(void)
     // ✅ 修复：使用 uint32_t 接收返回值
     uint32_t out_level = DL_GPIO_readPins(BSP_GRAYSENSOR_PORT, BSP_GRAYSENSOR_OUT_PIN);
 
-    // 极性处理
+    /* The complete tracking stack uses one convention:
+     * 0 = black, 1 = white. Convert the electrical active level here. */
     if (BSP_GRAYSCALE_ACTIVE_LOW) {
-        return (out_level == 0) ? 1 : 0;
+        return (out_level == 0U) ? 1 : 0;
     } else {
-        return (out_level != 0) ? 1 : 0;
+        return (out_level != 0U) ? 1 : 0;
     }
 }

@@ -68,7 +68,9 @@ void WheelEncoder_IRQHandler(void)
         return;
     }
 
-    bsp_port_wheel_encoder_read_levels(&left_ab, &right_ab);
+    bsp_port_wheel_encoder_read_levels(
+        ((irq_sources & WHEEL_ENCODER_IRQ_LEFT) != 0U) ? &left_ab : 0,
+        ((irq_sources & WHEEL_ENCODER_IRQ_RIGHT) != 0U) ? &right_ab : 0);
     if ((irq_sources & WHEEL_ENCODER_IRQ_LEFT) != 0U) {
         g_left_count += direction_delta(left_ab);
     }

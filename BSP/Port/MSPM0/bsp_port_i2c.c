@@ -1,50 +1,77 @@
 #include "bsp_port_i2c.h"
+
 #include "bsp_port_config.h"
 #include "ti_msp_dl_config.h"
 
-/**
- * @file bsp_port_i2c.c
- * @brief MSPM0 I2C接口实现
- *
- * 封装现有的iic_driver.c，隐藏I2C_1_INST实例细节。
- * 对上层（如OLED驱动）只暴露简洁的端口接口。
- */
+#define BSP_I2C_TIMEOUT_COUNT 100000U
+#define BSP_I2C_MAX_PAYLOAD   31U
 
-// 声明现有的I2C驱动函数（来自iic_driver.c）
-extern int I2C_WriteByte(I2C_Regs *i2c, uint32_t I2C_TARGET_ADDRESS,
-                         uint8_t addr, uint8_t data);
-extern int I2C_WriteMultiBytes(I2C_Regs *i2c, uint32_t I2C_TARGET_ADDRESS,
-                               uint8_t *data, uint8_t length);
-
-/**
- * @brief I2C写单个字节
- * @param dev_addr  从设备地址
- * @param reg_addr  寄存器地址
- * @param data      数据字节
- * @return 0 if success, non-zero if error
- *
- * 实现：直接调用iic_driver.c的I2C_WriteByte，传入固定的I2C_1_INST实例。
- */
-int bsp_port_i2c_write_byte(uint8_t dev_addr, uint8_t reg_addr, uint8_t data)
+static int wait_until_idle(void)
 {
-    return I2C_WriteByte(BSP_OLED_I2C_INST, dev_addr, reg_addr, data);
+    uint32_t timeout = BSP_I2C_TIMEOUT_COUNT;
+
+    while ((DL_I2C_getControllerStatus(BSP_OLED_I2C_INST) &
+            DL_I2C_CONTROLLER_STATUS_IDLE) == 0U) {
+        if (--timeout == 0U) {
+            return -1;
+        }
+    }
+    return 0;
 }
 
-/**
- * @brief I2C写多个字节
- * @param dev_addr  从设备地址
- * @param reg_addr  起始寄存器地址（暂未使用）
- * @param data      数据缓冲区
- * @param len       数据长度
- * @return 0 if success, non-zero if error
- *
- * 实现：调用iic_driver.c的I2C_WriteMultiBytes。
- * 注：reg_addr参数暂未使用，因为I2C_WriteMultiBytes只支持从指定地址开始的批量写。
- */
-int bsp_port_i2c_write_multi(uint8_t dev_addr, uint8_t reg_addr,
-                              const uint8_t *data, uint8_t len)
+static int wait_while_busy(void)
 {
-    // 注：I2C_WriteMultiBytes的签名中data不是const，需要强制转换
-    return I2C_WriteMultiBytes(BSP_OLED_I2C_INST, dev_addr,
-                              (uint8_t *)data, len);
+    uint32_t timeout = BSP_I2C_TIMEOUT_COUNT;
+
+    while ((DL_I2C_getControllerStatus(BSP_OLED_I2C_INST) &
+            DL_I2C_CONTROLLER_STATUS_BUSY_BUS) != 0U) {
+        if (--timeout == 0U) {
+            return -1;
+        }
+    }
+    return 0;
+}
+
+static int write_packet(uint8_t device_address,
+                        const uint8_t *packet,
+                        uint8_t length)
+{
+    if ((packet == 0) || (length == 0U) || (wait_until_idle() != 0)) {
+        return -1;
+    }
+
+    DL_I2C_fillControllerTXFIFO(BSP_OLED_I2C_INST, packet, length);
+    DL_I2C_startControllerTransfer(
+        BSP_OLED_I2C_INST, device_address,
+        DL_I2C_CONTROLLER_DIRECTION_TX, length);
+    if (wait_while_busy() != 0) {
+        return -1;
+    }
+    if ((DL_I2C_getControllerStatus(BSP_OLED_I2C_INST) &
+         DL_I2C_CONTROLLER_STATUS_ERROR) != 0U) {
+        return -1;
+    }
+    return 0;
+}
+
+int bsp_port_i2c_write_byte(uint8_t dev_addr, uint8_t reg_addr, uint8_t data)
+{
+    uint8_t packet[2] = {reg_addr, data};
+    return write_packet(dev_addr, packet, 2U);
+}
+
+int bsp_port_i2c_write_multi(uint8_t dev_addr, uint8_t reg_addr,
+                             const uint8_t *data, uint8_t len)
+{
+    uint8_t packet[BSP_I2C_MAX_PAYLOAD + 1U];
+
+    if ((data == 0) || (len == 0U) || (len > BSP_I2C_MAX_PAYLOAD)) {
+        return -1;
+    }
+
+    packet[0] = reg_addr;
+    for (uint8_t index = 0U; index < len; index++) {
+        packet[index + 1U] = data[index];
+    }
+    return write_packet(dev_addr, packet, (uint8_t)(len + 1U));
 }

@@ -4,310 +4,342 @@
 #include <string.h>
 
 #include "BSP/Drivers/Key/key.h"
-#include "BSP/Portable/Attitude/attitude.h"
-#include "BSP/Portable/HeadingHold/heading_hold.h"
-#include "BSP/Portable/LineTracker/square_line_tracker.h"
+#include "BSP/Drivers/Stepper42/stepper42.h"
+#include "BSP/Drivers/StepperEncoder/stepper_encoder.h"
 #include "BSP/Portable/RaceController/race_controller.h"
-#include "BSP/Portable/RaceController/race_lap_tracker.h"
+#include "BSP/Portable/StepperClosedLoop/stepper_closed_loop.h"
+#include "BSP/Portable/VehicleMotion/ball_balance_feedforward.h"
 
 static uint32_t g_now_ms;
-static bool g_keys[KEY_ID_COUNT];
+static bool g_k1_pressed;
 static bool g_chassis_armed;
 static bool g_chassis_accept_command;
-static int16_t g_chassis_forward;
-static int16_t g_chassis_turn;
-static uint32_t g_chassis_stop_count;
+static uint32_t g_brake_count;
 static uint32_t g_line_call_count;
-static bool g_line_accept_command;
-static bool g_lap_detected;
-static bool g_square_command_ready;
-static bool g_heading_command_ready;
-static char g_fault_message[24];
-static bool g_finished_page;
-static bool g_no_laps_page;
+static int16_t g_last_forward_command;
+static int32_t g_left_count;
+static int32_t g_right_count;
+static uint16_t g_sensor_values[8];
+static char g_ui_status[22];
+static uint32_t g_ui_elapsed_ms;
+static unsigned int g_stepper_init_count;
+static unsigned int g_attitude_init_count;
+static unsigned int g_encoder_init_count;
+static unsigned int g_encoder_read_count;
+static unsigned int g_encoder_timer_init_count;
+static uint32_t g_encoder_sample_ticks;
+static uint32_t g_event_sequence;
+static uint32_t g_line_event_sequence;
+static uint32_t g_attitude_event_sequence;
+static Stepper42Status g_stepper_init_status;
+static int g_attitude_init_status;
 
-int g_line_speed = 300;
-
-void USART_Init(void) {}
 void bsp_port_time_init(void) {}
 uint32_t bsp_port_time_ms(void) { return g_now_ms; }
+void USART_Init(void) {}
 void bsp_port_openmv_uart_init(void) {}
 void Grayscale_Sensor_Init(void) {}
 void Grayscale_Sensor_Read_All(uint16_t *values)
 {
-    uint8_t index;
-
-    for (index = 0U; index < 8U; index++) {
-        values[index] = 1U;
-    }
+    memcpy(values, g_sensor_values, sizeof(g_sensor_values));
 }
-void Buzzer_Init(void) {}
-void Buzzer_On(void) {}
-void Buzzer_Off(void) {}
-bool MosfetDriver_Init(void) { return true; }
 void Key_Init(void) {}
-bool Key_IsPressed(KeyId_t key) { return g_keys[key]; }
+bool Key_IsPressed(KeyId_t key)
+{
+    return (key == KEY_ID_K1) && g_k1_pressed;
+}
+
+bool WheelEncoder_Init(void)
+{
+    g_encoder_init_count++;
+    return true;
+}
+void WheelEncoder_Reset(void)
+{
+    g_left_count = 0;
+    g_right_count = 0;
+}
+void WheelEncoder_GetCounts(int32_t *left_count, int32_t *right_count)
+{
+    g_encoder_read_count++;
+    *left_count = g_left_count;
+    *right_count = g_right_count;
+}
+
+bool bsp_port_encoder_sample_timer_init(void)
+{
+    g_encoder_timer_init_count++;
+    return true;
+}
+void bsp_port_encoder_sample_timer_reset(void)
+{
+    g_encoder_sample_ticks = 0U;
+}
+uint32_t bsp_port_encoder_sample_timer_take_ticks(void)
+{
+    uint32_t ticks = g_encoder_sample_ticks;
+
+    g_encoder_sample_ticks = 0U;
+    return ticks;
+}
 
 bool ChassisDrive_Init(void)
 {
     g_chassis_armed = false;
-    g_chassis_forward = 0;
-    g_chassis_turn = 0;
-    g_chassis_stop_count = 0U;
     return true;
 }
-
 bool ChassisDrive_SetArmed(bool armed)
 {
     g_chassis_armed = armed;
-    if (!armed) {
-        g_chassis_forward = 0;
-        g_chassis_turn = 0;
-    }
     return true;
 }
-
 bool ChassisDrive_SetMotion(int16_t forward, int16_t turn)
 {
+    (void)turn;
     if (!g_chassis_armed || !g_chassis_accept_command) {
         return false;
     }
-    g_chassis_forward = forward;
-    g_chassis_turn = turn;
+    g_last_forward_command = forward;
     return true;
 }
+void ChassisDrive_Stop(void) {}
+void ChassisDrive_Brake(void) { g_brake_count++; }
 
-void ChassisDrive_Stop(void)
+Stepper42Status Stepper42_Init(void)
 {
-    g_chassis_forward = 0;
-    g_chassis_turn = 0;
-    g_chassis_stop_count++;
+    g_stepper_init_count++;
+    return g_stepper_init_status;
 }
-
-int Attitude_Init(void) { return 0; }
-void Attitude_Task(void) {}
-bool Attitude_GetLatest(AttitudeSample *sample)
+bool StepperEncoder_Init(void) { return true; }
+void StepperEncoder_Tick(uint32_t elapsed_ms) { (void)elapsed_ms; }
+bool StepperClosedLoop_Init(void) { return true; }
+void StepperClosedLoop_Process(void) {}
+int Attitude_Init(void)
 {
-    sample->yaw_deg = 0.0f;
-    sample->timestamp_ms = g_now_ms;
-    return true;
+    g_attitude_init_count++;
+    return g_attitude_init_status;
 }
-
-void HeadingHold_Init(void) {}
-HeadingHoldStatus HeadingHold_Start(void) { return HEADING_HOLD_STATUS_OK; }
-HeadingHoldStatus HeadingHold_Update(HeadingHoldCommand *command)
+void Attitude_Task(void)
 {
-    command->command_ready = g_heading_command_ready;
-    command->forward_speed = 300;
-    command->turn_speed = 800;
-    return HEADING_HOLD_STATUS_OK;
+    g_attitude_event_sequence = ++g_event_sequence;
 }
-void HeadingHold_Reset(void) {}
-
-void SquareLineTracker_Init(uint32_t now_ms) { (void)now_ms; }
-SquareLineResult SquareLineTracker_Update(
-    const uint16_t sensors[SQUARE_LINE_SENSOR_COUNT], uint32_t now_ms,
-    int16_t requested_speed, float yaw_deg, uint32_t yaw_timestamp_ms,
-    SquareLineCommand *command, SquareLineEvent *event)
+void BallBalanceFeedforward_Init(uint32_t now_ms, bool sensor_available)
 {
-    (void)sensors;
     (void)now_ms;
-    (void)requested_speed;
-    (void)yaw_deg;
-    (void)yaw_timestamp_ms;
-    command->command_ready = g_square_command_ready;
-    command->forward_speed = 200;
-    command->turn_speed = -500;
-    event->corner_started = false;
-    event->corner_completed = false;
-    return SQUARE_LINE_OK;
+    (void)sensor_available;
 }
-SquareLineState SquareLineTracker_GetState(void)
+void BallBalanceFeedforward_Task(uint32_t now_ms, bool car_stationary)
 {
-    return SQUARE_LINE_STATE_TRACKING;
+    (void)now_ms;
+    (void)car_stationary;
 }
-float SquareLineTracker_GetTargetYaw(void) { return 0.0f; }
-float SquareLineTracker_GetYawError(void) { return 0.0f; }
-
-bool RaceLapTracker_Init(RaceLapTracker *tracker,
-                         const RaceLapTrackerConfig *config)
+void BallBalanceFeedforward_BeginMotion(void) {}
+bool BallBalanceFeedforward_GetOutput(
+    BallBalanceFeedforwardOutput *output)
 {
-    tracker->config = *config;
-    tracker->initialized = true;
+    memset(output, 0, sizeof(*output));
     return true;
 }
-void RaceLapTracker_ResetOrigin(RaceLapTracker *tracker)
-{
-    tracker->signed_turn_deg = 0.0f;
-}
-bool RaceLapTracker_Update(RaceLapTracker *tracker, float raw_yaw_deg,
-                           RaceLapEvent *event)
-{
-    (void)tracker;
-    (void)raw_yaw_deg;
-    event->signed_turn_deg = 360.0f;
-    event->heading_error_deg = 0.0f;
-    event->direction = RACE_LAP_DIRECTION_COUNTERCLOCKWISE;
-    return g_lap_detected;
-}
 
-bool LineWalking(uint16_t *sensor_data)
+void LineWalking_Reset(void) {}
+bool LineWalkingAtSpeed(const uint16_t sensor_data[8], int16_t forward)
 {
     (void)sensor_data;
+    g_line_event_sequence = ++g_event_sequence;
     g_line_call_count++;
-    return g_line_accept_command;
+    g_last_forward_command = forward;
+    return g_chassis_accept_command;
 }
 
 void RaceControllerUI_Init(void) {}
 void RaceControllerUI_Task(uint32_t now_ms) { (void)now_ms; }
-void RaceControllerUI_ShowSelection(uint32_t remaining_ms,
-                                    uint8_t target_laps,
-                                    RaceTrackMode track_mode)
+void RaceControllerUI_SetBalanceTelemetry(
+    const BallBalanceFeedforwardOutput *balance)
 {
-    (void)remaining_ms;
-    (void)target_laps;
-    (void)track_mode;
+    (void)balance;
 }
-void RaceControllerUI_StartRunning(void) {}
-void RaceControllerUI_ShowRunning(RaceTrackMode track_mode, bool turning)
+void RaceControllerUI_ShowTelemetry(const char *status,
+                                    uint32_t elapsed_ms,
+                                    float distance_m,
+                                    float speed_mps)
 {
-    (void)track_mode;
-    (void)turning;
+    (void)distance_m;
+    (void)speed_mps;
+    strncpy(g_ui_status, status, sizeof(g_ui_status) - 1U);
+    g_ui_status[sizeof(g_ui_status) - 1U] = '\0';
+    g_ui_elapsed_ms = elapsed_ms;
 }
-void RaceControllerUI_ShowFault(const char *message)
-{
-    (void)strncpy(g_fault_message, message, sizeof(g_fault_message) - 1U);
-    g_fault_message[sizeof(g_fault_message) - 1U] = '\0';
-}
-void RaceControllerUI_ShowNoLaps(void) { g_no_laps_page = true; }
-void RaceControllerUI_ShowFinished(void) { g_finished_page = true; }
 
-static void reset_test_state(void)
+static void set_black_mask(uint8_t black_mask)
 {
-    uint8_t index;
-
-    g_now_ms = 0U;
-    for (index = 0U; index < KEY_ID_COUNT; index++) {
-        g_keys[index] = false;
+    for (uint8_t index = 0U; index < 8U; index++) {
+        g_sensor_values[index] =
+            ((black_mask & (uint8_t)(1U << index)) != 0U) ? 0U : 1U;
     }
-    g_chassis_accept_command = true;
-    g_line_call_count = 0U;
-    g_line_accept_command = true;
-    g_lap_detected = false;
-    g_square_command_ready = false;
-    g_heading_command_ready = false;
-    g_fault_message[0] = '\0';
-    g_finished_page = false;
-    g_no_laps_page = false;
-    RaceController_Init();
-    assert(RaceController_GetState() == RACE_STATE_SELECTING);
-    assert(!g_chassis_armed);
 }
 
-static void process_keys(uint32_t now_ms, bool k1, bool k2)
+static void run_at(uint32_t now_ms)
 {
     g_now_ms = now_ms;
-    g_keys[KEY_ID_K1] = k1;
-    g_keys[KEY_ID_K2] = k2;
     RaceController_Loop();
 }
 
-static void finish_selection(void)
+static void reset_test(void)
 {
-    g_now_ms = 5000U;
-    RaceController_Loop();
-}
-
-static void test_no_laps_stays_disarmed(void)
-{
-    reset_test_state();
-    finish_selection();
-    assert(RaceController_GetState() == RACE_STATE_WAIT_NO_LAPS);
-    assert(g_no_laps_page);
-    assert(!g_chassis_armed);
-}
-
-static void test_arc_line_and_finish(void)
-{
-    reset_test_state();
-    process_keys(10U, true, false);
-    process_keys(20U, false, false);
-    finish_selection();
-    assert(RaceController_GetState() == RACE_STATE_RUNNING);
-    assert(g_chassis_armed);
-
-    g_now_ms = 5010U;
-    RaceController_Loop();
-    assert(g_line_call_count == 1U);
-
-    g_lap_detected = true;
-    g_now_ms = 5020U;
-    RaceController_Loop();
-    assert(RaceController_GetState() == RACE_STATE_FINISHED);
-    assert(g_finished_page);
-    assert(!g_chassis_armed);
-}
-
-static void test_arc_drive_failure(void)
-{
-    reset_test_state();
-    process_keys(10U, true, false);
-    process_keys(20U, false, false);
-    finish_selection();
-    g_line_accept_command = false;
-    g_now_ms = 5010U;
-    RaceController_Loop();
-    assert(RaceController_GetState() == RACE_STATE_FAULT);
-    assert(strcmp(g_fault_message, "MOTOR ERROR") == 0);
-    assert(!g_chassis_armed);
-}
-
-static void test_square_command_route(void)
-{
-    reset_test_state();
-    process_keys(10U, true, true);
-    process_keys(20U, false, false);
-    finish_selection();
-    assert(RaceController_GetTrackMode() == RACE_TRACK_MODE_SQUARE);
-    assert(RaceController_GetState() == RACE_STATE_RUNNING);
-
-    g_square_command_ready = true;
-    g_now_ms = 5010U;
-    RaceController_Loop();
-    assert(g_chassis_forward == 200);
-    assert(g_chassis_turn == -500);
-}
-
-static void test_heading_command_route(void)
-{
-    reset_test_state();
-    process_keys(10U, false, true);
-    process_keys(20U, false, false);
-    process_keys(60U, false, true);
-    process_keys(70U, false, false);
-    finish_selection();
-    assert(RaceController_GetTrackMode() == RACE_TRACK_MODE_HEADING_HOLD);
-    assert(RaceController_GetState() == RACE_STATE_RUNNING);
-
-    g_heading_command_ready = true;
-    g_now_ms = 5010U;
-    RaceController_Loop();
-    assert(g_chassis_forward == 300);
-    assert(g_chassis_turn == 800);
-
-    g_chassis_accept_command = false;
-    g_now_ms = 5020U;
-    RaceController_Loop();
-    assert(RaceController_GetState() == RACE_STATE_FAULT);
-    assert(!g_chassis_armed);
+    g_now_ms = 0U;
+    g_k1_pressed = false;
+    g_chassis_accept_command = true;
+    g_brake_count = 0U;
+    g_line_call_count = 0U;
+    g_last_forward_command = 0;
+    g_left_count = 0;
+    g_right_count = 0;
+    g_ui_status[0] = '\0';
+    g_ui_elapsed_ms = 0U;
+    g_stepper_init_count = 0U;
+    g_attitude_init_count = 0U;
+    g_encoder_init_count = 0U;
+    g_encoder_read_count = 0U;
+    g_encoder_timer_init_count = 0U;
+    g_encoder_sample_ticks = 0U;
+    g_event_sequence = 0U;
+    g_line_event_sequence = 0U;
+    g_attitude_event_sequence = 0U;
+    g_stepper_init_status = STEPPER42_STATUS_OK;
+    g_attitude_init_status = 0;
+    set_black_mask(0x3CU);
+    RaceController_Init();
 }
 
 int main(void)
 {
-    test_no_laps_stays_disarmed();
-    test_arc_line_and_finish();
-    test_arc_drive_failure();
-    test_square_command_route();
-    test_heading_command_route();
+    reset_test();
+    assert(RaceController_GetState() == RACE_STATE_WAIT_START);
+    assert(!g_chassis_armed);
+    assert(g_stepper_init_count == 1U);
+    assert(g_attitude_init_count == 1U);
+    assert(g_encoder_init_count == 1U);
+    assert(g_encoder_timer_init_count == 1U);
+
+    run_at(90U);
+    assert(RaceController_GetState() == RACE_STATE_WAIT_START);
+    assert(RaceController_GetElapsedMs() == 0U);
+    assert(g_line_call_count == 0U);
+
+    g_k1_pressed = true;
+    run_at(100U);
+    assert(RaceController_GetState() == RACE_STATE_START_DELAY);
+    assert(RaceController_GetElapsedMs() == 0U);
+
+    run_at(599U);
+    assert(!g_chassis_armed);
+    run_at(600U);
+    assert(RaceController_GetState() == RACE_STATE_RUNNING);
+    assert(g_chassis_armed);
+    assert(g_encoder_read_count == 1U);
+
+    /* Initial black bar is recorded as the start, not the finish. */
+    g_event_sequence = 0U;
+    g_line_event_sequence = 0U;
+    g_attitude_event_sequence = 0U;
+    run_at(610U);
+    assert(RaceController_GetState() == RACE_STATE_RUNNING);
+    assert(g_line_call_count == 1U);
+    assert(g_last_forward_command == 300);
+    assert(g_encoder_read_count == 1U);
+    assert(g_line_event_sequence > 0U);
+    assert(g_attitude_event_sequence > g_line_event_sequence);
+
+    set_black_mask(0x18U);
+    run_at(620U);
+    assert(g_line_call_count == 2U);
+    assert(g_encoder_read_count == 1U);
+
+    /*
+     * If calibrated distance reaches 6.14 m just before the finish bar is
+     * sampled, keep a slow search command instead of stopping short.
+     */
+    g_left_count = 10393;
+    g_right_count = 10393;
+    g_encoder_sample_ticks = 1U;
+    run_at(650U);
+    assert(g_line_call_count == 3U);
+    assert(g_encoder_read_count == 2U);
+    run_at(660U);
+    if (g_last_forward_command <= 0) {
+        return 3;
+    }
+
+    /* The returning bar brakes before another tracking command is issued. */
+    set_black_mask(0x3CU);
+    run_at(670U);
+    assert(RaceController_GetState() == RACE_STATE_BRAKING);
+    assert(g_brake_count == 1U);
+    assert(g_line_call_count == 4U);
+    assert(RaceController_GetElapsedMs() == 570U);
+    assert(strcmp(g_ui_status, "FINISH BRAKE") == 0);
+
+    run_at(919U);
+    assert(RaceController_GetState() == RACE_STATE_BRAKING);
+    run_at(920U);
+    assert(RaceController_GetState() == RACE_STATE_FINISHED);
+    assert(!g_chassis_armed);
+    assert(RaceController_GetElapsedMs() == 570U);
+    assert(g_ui_elapsed_ms == 570U);
+
+    /* Unused auxiliary modules are initialized, but their absence must not
+     * prevent the ARC car from waiting for K1 and starting. */
+    g_now_ms = 1000U;
+    g_k1_pressed = false;
+    g_chassis_accept_command = true;
+    g_stepper_init_status = STEPPER42_STATUS_PORT_ERROR;
+    g_attitude_init_status = -1;
+    set_black_mask(0x3CU);
+    RaceController_Init();
+    assert(RaceController_GetState() == RACE_STATE_WAIT_START);
+    assert(RaceController_GetElapsedMs() == 0U);
+    assert(!g_chassis_armed);
+
+    run_at(1001U);
+    g_k1_pressed = true;
+    run_at(1100U);
+    assert(RaceController_GetState() == RACE_STATE_START_DELAY);
+    run_at(1600U);
+    assert(RaceController_GetState() == RACE_STATE_RUNNING);
+    assert(g_chassis_armed);
+
+    /* A key that is held (or reads active) during power-up must not
+     * auto-start. A release followed by a new press is required. */
+    g_now_ms = 2000U;
+    g_k1_pressed = true;
+    g_stepper_init_status = STEPPER42_STATUS_OK;
+    g_attitude_init_status = 0;
+    RaceController_Init();
+    run_at(2001U);
+    if ((RaceController_GetState() != RACE_STATE_WAIT_START) ||
+        (RaceController_GetElapsedMs() != 0U)) {
+        return 2;
+    }
+
+    g_k1_pressed = false;
+    run_at(2010U);
+    assert(RaceController_GetState() == RACE_STATE_WAIT_START);
+    g_k1_pressed = true;
+    run_at(2020U);
+    assert(RaceController_GetState() == RACE_STATE_START_DELAY);
+    assert(RaceController_GetElapsedMs() == 0U);
+
+    /* The safety timeout must not interrupt the 27.5 s motion plan. */
+    reset_test();
+    run_at(1U);
+    g_k1_pressed = true;
+    run_at(10U);
+    run_at(510U);
+    set_black_mask(0x18U);
+    run_at(520U);
+    run_at(26510U);
+    if (RaceController_GetState() != RACE_STATE_RUNNING) {
+        return 4;
+    }
     return 0;
 }

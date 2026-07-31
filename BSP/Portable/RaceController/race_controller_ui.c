@@ -5,157 +5,164 @@
 
 #include "../../Drivers/OLED_SSD1306/OLED.h"
 
-#define RACE_UI_STATE_CHARS      8U
-#define RACE_UI_STATE_ROW        3U
-#define RACE_UI_STATE_X          40U
-#define RACE_UI_RENDER_PERIOD_MS 10U
+#define RACE_UI_LINE_COUNT       4U
+#define RACE_UI_LINE_CHARS       21U
+#define RACE_UI_RENDER_PERIOD_MS 5U
 
-static char g_running_desired[RACE_UI_STATE_CHARS + 1U];
-static char g_running_rendered[RACE_UI_STATE_CHARS + 1U];
-static bool g_running_render_enabled;
+static const uint8_t g_line_rows[RACE_UI_LINE_COUNT] = {0U, 2U, 4U, 6U};
+static char g_desired[RACE_UI_LINE_COUNT][RACE_UI_LINE_CHARS + 1U];
+static char g_rendered[RACE_UI_LINE_COUNT][RACE_UI_LINE_CHARS + 1U];
 static uint32_t g_last_render_ms;
+static uint8_t g_render_line;
 static uint8_t g_render_column;
+static BallBalanceFeedforwardOutput g_balance;
 
-static void race_ui_invalidate_rendered(void)
+static uint32_t rounded_hundredths(float value)
 {
-    memset(g_running_rendered, '\0', RACE_UI_STATE_CHARS);
-}
-
-static void race_ui_reset_running_buffers(void)
-{
-    memset(g_running_desired, ' ', RACE_UI_STATE_CHARS);
-    g_running_desired[RACE_UI_STATE_CHARS] = '\0';
-    memcpy(g_running_rendered, g_running_desired,
-           sizeof(g_running_rendered));
-    g_render_column = 0U;
-}
-
-static const char *race_ui_mode_name(RaceTrackMode track_mode)
-{
-    switch (track_mode) {
-        case RACE_TRACK_MODE_SQUARE:
-            return "SQUARE";
-        case RACE_TRACK_MODE_HEADING_HOLD:
-            return "HEADING";
-        default:
-            return "ARC";
+    if (value <= 0.0f) {
+        return 0U;
     }
+    return (uint32_t)(value * 100.0f + 0.5f);
 }
 
-static void race_ui_stage_running_state(RaceTrackMode track_mode,
-                                        bool turning)
+static uint32_t rounded_signed_hundredths_magnitude(float value)
 {
-    const char *state = "TRACKING";
-
-    if (track_mode == RACE_TRACK_MODE_HEADING_HOLD) {
-        state = "HEADING";
-    } else if ((track_mode == RACE_TRACK_MODE_SQUARE) && turning) {
-        state = "TURNING";
+    if (value < 0.0f) {
+        value = -value;
     }
-    snprintf(g_running_desired, sizeof(g_running_desired), "%-8.8s",
-             state);
+    return (uint32_t)(value * 100.0f + 0.5f);
 }
 
-static void race_ui_show_status(const char *line0, const char *line2)
+static void stage_line(uint8_t line, const char *text)
 {
-    g_running_render_enabled = false;
-    OLED_CLS();
-    race_ui_invalidate_rendered();
-    OLED_ShowStr(0U, 0U, (unsigned char *)line0, 2U);
-    OLED_ShowStr(0U, 3U, (unsigned char *)line2, 2U);
+    if ((line >= RACE_UI_LINE_COUNT) || (text == NULL)) {
+        return;
+    }
+    snprintf(g_desired[line], sizeof(g_desired[line]), "%-21.21s", text);
 }
 
 void RaceControllerUI_Init(void)
 {
-    race_ui_reset_running_buffers();
-    g_running_render_enabled = false;
+    memset(g_desired, ' ', sizeof(g_desired));
+    memset(g_rendered, '\0', sizeof(g_rendered));
+    for (uint8_t line = 0U; line < RACE_UI_LINE_COUNT; line++) {
+        g_desired[line][RACE_UI_LINE_CHARS] = '\0';
+        g_rendered[line][RACE_UI_LINE_CHARS] = '\0';
+    }
     g_last_render_ms = 0U;
+    g_render_line = 0U;
+    g_render_column = 0U;
+    memset(&g_balance, 0, sizeof(g_balance));
     OLED_Init();
     OLED_CLS();
-    race_ui_invalidate_rendered();
+    RaceControllerUI_ShowTelemetry("WAIT K1", 0U, 0.0f, 0.0f);
 }
 
 void RaceControllerUI_Task(uint32_t now_ms)
 {
     uint16_t scanned;
 
-    if ((uint32_t)(now_ms - g_last_render_ms) < RACE_UI_RENDER_PERIOD_MS) {
+    if ((uint32_t)(now_ms - g_last_render_ms) <
+        RACE_UI_RENDER_PERIOD_MS) {
         return;
     }
     g_last_render_ms = now_ms;
 
-    for (scanned = 0U; g_running_render_enabled &&
-         (scanned < RACE_UI_STATE_CHARS); scanned++) {
+    for (scanned = 0U;
+         scanned < (RACE_UI_LINE_COUNT * RACE_UI_LINE_CHARS);
+         scanned++) {
+        uint8_t line = g_render_line;
         uint8_t column = g_render_column;
 
         g_render_column++;
-        if (g_render_column >= RACE_UI_STATE_CHARS) {
+        if (g_render_column >= RACE_UI_LINE_CHARS) {
             g_render_column = 0U;
+            g_render_line++;
+            if (g_render_line >= RACE_UI_LINE_COUNT) {
+                g_render_line = 0U;
+            }
         }
 
-        if (g_running_desired[column] != g_running_rendered[column]) {
-            unsigned char glyph[2];
-
-            glyph[0] = (unsigned char)g_running_desired[column];
-            glyph[1] = '\0';
-            OLED_ShowStr((unsigned char)(RACE_UI_STATE_X + column * 6U),
-                         RACE_UI_STATE_ROW, glyph, 1U);
-            g_running_rendered[column] = g_running_desired[column];
+        if (g_desired[line][column] != g_rendered[line][column]) {
+            unsigned char glyph[2] = {
+                (unsigned char)g_desired[line][column], '\0'
+            };
+            OLED_ShowStr((unsigned char)(column * 6U), g_line_rows[line],
+                         glyph, 1U);
+            g_rendered[line][column] = g_desired[line][column];
             return;
         }
     }
-
 }
 
-void RaceControllerUI_ShowSelection(uint32_t remaining_ms,
-                                    uint8_t target_laps,
-                                    RaceTrackMode track_mode)
+void RaceControllerUI_SetBalanceTelemetry(
+    const BallBalanceFeedforwardOutput *balance)
 {
-    char line[20];
-    char detail[20];
-
-    g_running_render_enabled = false;
-    race_ui_invalidate_rendered();
-    OLED_ShowStr(0U, 0U, (unsigned char *)"SELECT MODE", 2U);
-    sprintf(line, "TIME:%lu.%lus", (unsigned long)(remaining_ms / 1000U),
-            (unsigned long)((remaining_ms % 1000U) / 100U));
-    OLED_ShowStr(0U, 3U, (unsigned char *)line, 1U);
-    if (track_mode == RACE_TRACK_MODE_HEADING_HOLD) {
-        snprintf(detail, sizeof(detail), "K1:- K2:%s",
-                 race_ui_mode_name(track_mode));
-    } else {
-        snprintf(detail, sizeof(detail), "K1:%u K2:%s",
-                 (unsigned int)target_laps, race_ui_mode_name(track_mode));
+    if (balance != NULL) {
+        g_balance = *balance;
     }
-    snprintf(line, sizeof(line), "%-19.19s", detail);
-    OLED_ShowStr(0U, 5U, (unsigned char *)line, 1U);
 }
 
-void RaceControllerUI_StartRunning(void)
+void RaceControllerUI_ShowTelemetry(const char *status,
+                                    uint32_t elapsed_ms,
+                                    float distance_m,
+                                    float speed_mps)
 {
-    race_ui_reset_running_buffers();
-    g_running_render_enabled = true;
-    g_last_render_ms = 0U;
-    OLED_CLS();
-    race_ui_invalidate_rendered();
-}
+    char text[RACE_UI_LINE_CHARS + 1U];
+    uint32_t elapsed_tenths = elapsed_ms / 100U;
+    uint32_t distance_hundredths = rounded_hundredths(distance_m);
+    uint32_t speed_hundredths = rounded_hundredths(speed_mps);
+    uint32_t acceleration_hundredths;
+    uint32_t target_steps;
+    char acceleration_sign;
 
-void RaceControllerUI_ShowRunning(RaceTrackMode track_mode, bool turning)
-{
-    race_ui_stage_running_state(track_mode, turning);
-}
+    snprintf(text, sizeof(text), "%.12s T:%lu.%lu",
+             (status != NULL) ? status : "",
+             (unsigned long)(elapsed_tenths / 10U),
+             (unsigned long)(elapsed_tenths % 10U));
+    stage_line(0U, text);
 
-void RaceControllerUI_ShowFault(const char *message)
-{
-    race_ui_show_status("FAULT", message);
-}
+    snprintf(text, sizeof(text), "D:%lu.%02lu V:%lu.%02lu",
+             (unsigned long)(distance_hundredths / 100U),
+             (unsigned long)(distance_hundredths % 100U),
+             (unsigned long)(speed_hundredths / 100U),
+             (unsigned long)(speed_hundredths % 100U));
+    stage_line(1U, text);
 
-void RaceControllerUI_ShowNoLaps(void)
-{
-    race_ui_show_status("NO LAPS", "RESET REQUIRED");
-}
+    if (!g_balance.sensor_available) {
+        stage_line(2U, "AX:MPU ERROR");
+        stage_line(3U, "STP:TGT ---");
+        return;
+    }
+    if (!g_balance.calibrated) {
+        stage_line(2U, "AX:CALIBRATING");
+        stage_line(3U, "STP:TGT HOLD");
+        return;
+    }
 
-void RaceControllerUI_ShowFinished(void)
-{
-    race_ui_show_status("FINISHED", "RACE COMPLETE");
+    acceleration_hundredths = rounded_signed_hundredths_magnitude(
+        g_balance.acceleration_mps2);
+    acceleration_sign =
+        (g_balance.acceleration_mps2 < 0.0f) ? '-' : '+';
+    snprintf(text, sizeof(text), "AX:%c%lu.%02lum/s2",
+             acceleration_sign,
+             (unsigned long)(acceleration_hundredths / 100U),
+             (unsigned long)(acceleration_hundredths % 100U));
+    stage_line(2U, text);
+
+    target_steps = g_balance.target_steps;
+    if (target_steps > 9999U) {
+        target_steps = 9999U;
+    }
+    if (g_balance.action == BALL_BALANCE_ACTION_RAISE_RIGHT) {
+        snprintf(text, sizeof(text), "STP:TGT UP %04lu",
+                 (unsigned long)target_steps);
+    } else if (g_balance.action ==
+               BALL_BALANCE_ACTION_LOWER_RIGHT) {
+        snprintf(text, sizeof(text), "STP:TGT DN %04lu",
+                 (unsigned long)target_steps);
+    } else {
+        snprintf(text, sizeof(text), "STP:TGT HOLD");
+    }
+    stage_line(3U, text);
 }

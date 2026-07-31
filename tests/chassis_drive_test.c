@@ -10,6 +10,7 @@ static DifferentialDriveStatus g_drive_status;
 static bool g_reject_arm;
 static bool g_reject_motion;
 static uint32_t g_stop_count;
+static uint32_t g_brake_count;
 
 void DifferentialDrive_Init(void)
 {
@@ -23,6 +24,7 @@ void DifferentialDrive_Init(void)
     g_reject_arm = false;
     g_reject_motion = false;
     g_stop_count = 0U;
+    g_brake_count = 0U;
 }
 
 bool DifferentialDrive_SetArmed(bool armed)
@@ -59,6 +61,15 @@ void DifferentialDrive_Stop(void)
     g_drive_status.applied_left_permille = 0;
     g_drive_status.applied_right_permille = 0;
     g_stop_count++;
+}
+
+void DifferentialDrive_Brake(void)
+{
+    g_drive_status.requested_left_permille = 0;
+    g_drive_status.requested_right_permille = 0;
+    g_drive_status.applied_left_permille = 0;
+    g_drive_status.applied_right_permille = 0;
+    g_brake_count++;
 }
 
 bool DifferentialDrive_GetStatus(DifferentialDriveStatus *status)
@@ -102,6 +113,9 @@ static void test_lifecycle_and_mixing(void)
     assert(status.requested_left_permille == 1000);
     assert(status.requested_right_permille == 487);
     assert(!ChassisDrive_GetStatus(NULL));
+
+    ChassisDrive_Brake();
+    assert(g_brake_count == 1U);
 
     assert(ChassisDrive_SetArmed(false));
     assert(ChassisDrive_GetStatus(&status));

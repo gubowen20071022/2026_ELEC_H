@@ -143,6 +143,14 @@ void DifferentialDrive_Stop(void)
     update_applied_status();
 }
 
+void DifferentialDrive_Brake(void)
+{
+    L520_Motor_BrakeAll();
+    g_status.requested_left_permille = 0;
+    g_status.requested_right_permille = 0;
+    update_applied_status();
+}
+
 bool DifferentialDrive_GetStatus(DifferentialDriveStatus *status)
 {
     if (status == NULL) {

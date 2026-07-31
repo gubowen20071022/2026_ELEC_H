@@ -8,6 +8,8 @@
 static uint8_t g_left_ab;
 static uint8_t g_right_ab;
 static uint8_t g_irq_sources;
+static unsigned int g_left_level_reads;
+static unsigned int g_right_level_reads;
 
 bool bsp_port_wheel_encoder_init(void)
 {
@@ -16,8 +18,14 @@ bool bsp_port_wheel_encoder_init(void)
 
 void bsp_port_wheel_encoder_read_levels(uint8_t *left_ab, uint8_t *right_ab)
 {
-    *left_ab = g_left_ab;
-    *right_ab = g_right_ab;
+    if (left_ab != NULL) {
+        *left_ab = g_left_ab;
+        g_left_level_reads++;
+    }
+    if (right_ab != NULL) {
+        *right_ab = g_right_ab;
+        g_right_level_reads++;
+    }
 }
 
 uint8_t bsp_port_wheel_encoder_take_irq_sources(void)
@@ -59,6 +67,8 @@ int main(void)
     g_left_ab = 1U;
     g_right_ab = 0U;
     g_irq_sources = 0U;
+    g_left_level_reads = 0U;
+    g_right_level_reads = 0U;
     assert(WheelEncoder_Init());
 
     /*
@@ -73,6 +83,13 @@ int main(void)
     WheelEncoder_GetCounts(&left, &right);
     assert(left == -2);
     assert(right == 2);
+    if ((g_left_level_reads != 2U) || (g_right_level_reads != 2U)) {
+        fprintf(stderr,
+                "encoder IRQ read unused wheel levels: left=%u right=%u\n",
+                g_left_level_reads,
+                g_right_level_reads);
+        return 1;
+    }
 
     WheelEncoder_Reset();
     WheelEncoder_GetCounts(&left, &right);

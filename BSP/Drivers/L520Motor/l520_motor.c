@@ -166,6 +166,21 @@ void L520_Motor_StopAll(void)
     L520_Motor_Stop(L520_MOTOR_B);
 }
 
+void L520_Motor_BrakeAll(void)
+{
+    if (!g_initialized) {
+        return;
+    }
+
+    for (uint8_t id = 0U; id < (uint8_t)L520_MOTOR_COUNT; id++) {
+        bsp_port_l520_motor_set_pwm(id, 0U);
+        bsp_port_l520_motor_set_fast_brake(id);
+        bsp_port_l520_motor_set_pwm(id, BSP_L520_PWM_PERIOD_COUNTS);
+        g_applied_pwm[id] = 0;
+        g_reversal_guard[id] = false;
+    }
+}
+
 bool L520_Motor_IsEnabled(L520_MotorId id)
 {
     return (g_initialized && valid_id(id)) ? g_enabled[id] : false;

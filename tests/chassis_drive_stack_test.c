@@ -9,6 +9,7 @@
 static bool g_driver_enabled;
 static bool g_direction[2];
 static uint16_t g_pwm[2];
+static unsigned int g_fast_brake_count[2];
 
 void bsp_port_l520_motor_init_safe(void)
 {
@@ -30,6 +31,11 @@ void bsp_port_l520_motor_set_direction(uint8_t motor_id, bool positive)
 void bsp_port_l520_motor_set_safe_stop(uint8_t motor_id)
 {
     (void)motor_id;
+}
+
+void bsp_port_l520_motor_set_fast_brake(uint8_t motor_id)
+{
+    g_fast_brake_count[motor_id]++;
 }
 
 void bsp_port_l520_motor_set_pwm(uint8_t motor_id, uint16_t compare_counts)
@@ -67,6 +73,11 @@ int main(void)
     assert(g_pwm[1] == 960U);
     assert(g_direction[0]);
     assert(g_direction[1]);
+
+    ChassisDrive_Brake();
+    assert(g_fast_brake_count[0] == 1U);
+    assert(g_fast_brake_count[1] == 1U);
+    assert(g_driver_enabled);
 
     assert(DifferentialDrive_SetArmed(false));
     assert(!ChassisDrive_SetMotion(300, 0));

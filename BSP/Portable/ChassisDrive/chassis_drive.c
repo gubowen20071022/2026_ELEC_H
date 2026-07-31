@@ -136,6 +136,18 @@ void ChassisDrive_Stop(void)
     }
 }
 
+void ChassisDrive_Brake(void)
+{
+    if (g_status.state == CHASSIS_DRIVE_UNINITIALIZED) {
+        return;
+    }
+    DifferentialDrive_Brake();
+    clear_request();
+    if (!sync_drive_status()) {
+        latch_fault();
+    }
+}
+
 bool ChassisDrive_GetStatus(ChassisDriveStatus *status)
 {
     if (status == NULL) {

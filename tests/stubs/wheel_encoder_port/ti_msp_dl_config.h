@@ -1,14 +1,20 @@
 #ifndef TEST_WHEEL_ENCODER_PORT_TI_MSP_DL_CONFIG_H
 #define TEST_WHEEL_ENCODER_PORT_TI_MSP_DL_CONFIG_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 typedef struct {
     uint32_t unused;
 } GPIO_Regs;
 
+typedef struct {
+    uint32_t unused;
+} TIMG_Regs;
+
 extern GPIO_Regs g_test_gpio_a;
 extern GPIO_Regs g_test_gpio_b;
+extern TIMG_Regs g_test_encoder_sample_timer;
 extern uint32_t g_test_gpio_a_level;
 extern uint32_t g_test_gpio_b_level;
 extern uint64_t g_test_input_iomux_mask;
@@ -18,9 +24,18 @@ extern uint32_t g_test_enabled_gpio_a;
 extern uint32_t g_test_enabled_gpio_b;
 extern uint32_t g_test_disabled_output_a;
 extern uint32_t g_test_disabled_output_b;
+extern uint32_t g_test_timer_pending_interrupt;
+extern bool g_test_timer_started;
+extern bool g_test_timer_irq_enabled;
+extern uint32_t g_test_timer_irq_priority;
 
 #define GPIOA (&g_test_gpio_a)
 #define GPIOB (&g_test_gpio_b)
+#define ENCODER_SAMPLE_TIMER_INST (&g_test_encoder_sample_timer)
+#define ENCODER_SAMPLE_TIMER_INST_INT_IRQN 2
+
+#define DL_TIMER_IIDX_NONE 0U
+#define DL_TIMER_IIDX_ZERO 1U
 
 #define DL_GPIO_PIN_18 (1U << 18)
 #define DL_GPIO_PIN_19 (1U << 19)
@@ -111,8 +126,9 @@ static inline uint32_t DL_GPIO_getEnabledInterruptStatus(GPIO_Regs *port,
 
 static inline void NVIC_SetPriority(int irqn, uint32_t priority)
 {
-    (void)irqn;
-    (void)priority;
+    if (irqn == ENCODER_SAMPLE_TIMER_INST_INT_IRQN) {
+        g_test_timer_irq_priority = priority;
+    }
 }
 
 static inline void NVIC_ClearPendingIRQ(int irqn)
@@ -122,7 +138,22 @@ static inline void NVIC_ClearPendingIRQ(int irqn)
 
 static inline void NVIC_EnableIRQ(int irqn)
 {
-    (void)irqn;
+    if (irqn == ENCODER_SAMPLE_TIMER_INST_INT_IRQN) {
+        g_test_timer_irq_enabled = true;
+    }
+}
+
+static inline void DL_TimerG_startCounter(TIMG_Regs *timer)
+{
+    if (timer == ENCODER_SAMPLE_TIMER_INST) {
+        g_test_timer_started = true;
+    }
+}
+
+static inline uint32_t DL_TimerG_getPendingInterrupt(TIMG_Regs *timer)
+{
+    (void)timer;
+    return g_test_timer_pending_interrupt;
 }
 
 static inline uint32_t __get_PRIMASK(void)

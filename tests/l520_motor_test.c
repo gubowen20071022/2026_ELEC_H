@@ -8,6 +8,7 @@ static bool g_driver_enabled;
 static bool g_direction[2];
 static uint16_t g_pwm[2];
 static unsigned int g_safe_stop_count[2];
+static unsigned int g_fast_brake_count[2];
 
 void bsp_port_l520_motor_init_safe(void)
 {
@@ -29,6 +30,11 @@ void bsp_port_l520_motor_set_direction(uint8_t motor_id, bool positive)
 void bsp_port_l520_motor_set_safe_stop(uint8_t motor_id)
 {
     g_safe_stop_count[motor_id]++;
+}
+
+void bsp_port_l520_motor_set_fast_brake(uint8_t motor_id)
+{
+    g_fast_brake_count[motor_id]++;
 }
 
 void bsp_port_l520_motor_set_pwm(uint8_t motor_id, uint16_t compare_counts)
@@ -86,6 +92,15 @@ int main(void)
     assert(!status.reversal_guard_active);
     assert(status.applied_pwm[L520_MOTOR_A] == -800);
     assert(status.applied_pwm[L520_MOTOR_B] == -600);
+
+    L520_Motor_BrakeAll();
+    if ((g_pwm[L520_MOTOR_A] != 3200U) ||
+        (g_pwm[L520_MOTOR_B] != 3200U)) {
+        fprintf(stderr, "short-brake PWM is not fully high\n");
+        return 1;
+    }
+    assert(g_fast_brake_count[L520_MOTOR_A] == 1U);
+    assert(g_fast_brake_count[L520_MOTOR_B] == 1U);
 
     assert(L520_Motor_EnablePair(false));
     assert(!g_driver_enabled);

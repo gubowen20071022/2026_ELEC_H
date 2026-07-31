@@ -27,6 +27,7 @@ bool ChassisDrive_Init(void);
 bool ChassisDrive_SetArmed(bool armed);
 bool ChassisDrive_SetMotion(int16_t forward, int16_t turn);
 void ChassisDrive_Stop(void);
+void ChassisDrive_Brake(void);
 bool ChassisDrive_GetStatus(ChassisDriveStatus *status);
 
 #endif
